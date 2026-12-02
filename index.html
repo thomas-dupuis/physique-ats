@@ -356,6 +356,9 @@
   .avchap{margin:-4px 0 12px;font-weight:800;font-size:.95rem}
   .avcor{padding:10px 12px;margin-top:10px}
   .avcor h3{margin:0 0 4px;font-size:1rem;text-transform:uppercase;letter-spacing:1px} .avcor .avq{margin:6px 0 0} .avcor .avq li:last-child{margin-bottom:0}
+  .rac{display:inline-block;position:relative;padding-left:.6em;white-space:nowrap;margin:0 .06em;line-height:inherit}
+  .rac::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.66em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0.6 12.5 L2.6 11.3 L5.4 18.6 L9.4 0.7 L10 0.7' fill='none' stroke='black' stroke-width='1.25' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0.6 12.5 L2.6 11.3 L5.4 18.6 L9.4 0.7 L10 0.7' fill='none' stroke='black' stroke-width='1.25' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+  .rac>span{display:inline-block;border-top:1.25px solid currentColor;padding:.12em .14em 0 .06em}
 </style>
 </head>
 <body>
@@ -2046,7 +2049,7 @@ const COND=[
  tq('Vitesse limite','Chute dans un fluide : la vitesse tend vers une valeur constante '+vl+'.','Quelle condition donne '+vl+' ?',dv+' = 0',[v+' = 0',z+' = 0',dv+' = '+g],['Quand la vitesse limite est atteinte, la vitesse ne varie plus : sa dérivée est nulle.'],{large:0}),
  Qz(TX(dv+' = '+g+' − '+FR(al,m)+' '+v),'Quand la vitesse limite est atteinte, '+dv+' = 0.',QE(vl),FR(mg,al),[FR(al+' '+g,m),FR(al,mg),mg+' '+al],['0 = '+g+' − '+FR(al,m)+' '+vl+'.','On isole '+vl+'.']),
  Qz(TX(dv+' + '+FR(al,m)+' '+v+' = '+g),'On compare à la forme canonique '+dv+' + '+FR(v,tau)+' = '+g+'.',QE(tau),FR(m,al),[FR(al,m),m+' '+al,FR(mg,al)],['Par identification : '+FR('1',tau)+' = '+FR(al,m)+'.']),
- Qz(TX(z+'('+t+') = '+h+' − '+hgt2),'Un objet est lâché de la hauteur '+h+'. Il touche le sol quand '+z+' = 0.','Date d’arrivée au sol ?','<span class="rac">√</span>('+FR('2 '+h,g)+')',[FR('2 '+h,g),'<span class="rac">√</span>('+FR(h,g)+')','<span class="rac">√</span>('+FR('2 '+g,h)+')'],['0 = '+h+' − '+hgt2+'.',t2+' = '+FR('2 '+h,g)+', et '+t+' &gt; 0.']),
+ Qz(TX(z+'('+t+') = '+h+' − '+hgt2),'Un objet est lâché de la hauteur '+h+'. Il touche le sol quand '+z+' = 0.','Date d’arrivée au sol ?','√('+FR('2 '+h,g)+')',[FR('2 '+h,g),'√('+FR(h,g)+')','√('+FR('2 '+g,h)+')'],['0 = '+h+' − '+hgt2+'.',t2+' = '+FR('2 '+h,g)+', et '+t+' &gt; 0.']),
  Qz(TX(vz+'('+t+') = '+v0+' − '+gt),'Un objet est lancé verticalement vers le haut. Au sommet, '+vz+' = 0.','Date du sommet ?',FR(v0,g),[FR(g,v0),FR('2 '+v0,g),v0+' '+g],['0 = '+v0+' − '+gt+'.','On isole '+t+'.']),
  tq('Vitesse à l’arrivée au sol','On connaît '+z+'('+t+') et '+vv+'('+t+').','Comment obtenir la vitesse au sol ?','Calculer '+vv+' à la date où '+z+' = 0',['Calculer '+vv+' à la date où '+vz+' = 0','Calculer '+vv+' à '+t+' = 0','Elle est nulle'],['On cherche d’abord la date d’arrivée au sol avec '+z+' = 0, puis on la reporte dans la vitesse.']),
  tq('Régime permanent','Chute dans un fluide, de temps caractéristique '+tau+'.','Au bout de combien de temps la vitesse limite est-elle atteinte ?','Quelques '+tau+' (environ 5 '+tau+')',['Exactement '+tau,'Immédiatement','Jamais, même approximativement'],['Comme pour un circuit du premier ordre : à '+t+' = 5 '+tau+', l’écart à la valeur finale est inférieur à 1 %.'])
@@ -3302,6 +3305,388 @@ NIV.forEach(nv=>nv.c.forEach(q=>{ q.o.pr=q.o.pr.map(e=>e.replace(/\.$/,'')); }))
 return NIV;
 })();
 
+/* =====================================================================
+   1 terdecies. EL3 — RÉGIME SINUSOÏDAL ÉTABLI (02/12/2026, liste validée par Thomas : « Go, implémente dans le jeu »)
+   Trois activités : signal sinusoïdal et amplitude complexe (3 niveaux), impédances (5 niveaux, dont la puissance), résonance du RLC série (3 niveaux).
+   Une seule idée par question, pas de calcul lourd de tête. Pas de filtre, pas de diagramme de Bode (hors programme).
+   Grandeurs complexes soulignées, convention e^(jωt).
+   ===================================================================== */
+const EL3k={R,L,C};                                          // constructeurs du moteur de circuits (R, L, C désignent des symboles dans le module)
+const EL3=(()=>{
+const it=I_, sb=(a,b)=>it(a)+'<sub>'+b+'</sub>', ex=s=>'e<sup>'+s+'</sup>', c2=s=>s+'<sup>2</sup>', rac=s=>'√('+s+')', cx=s=>'<u>'+s+'</u>';
+const w=it('ω'), t=it('t'), f=it('f'), T=it('T'), phi=it('φ'), u=it('u'), i=it('i'), e=it('e'), R=it('R'), L=it('L'), C=it('C'), Q=it('Q'), x=it('x'), r=it('r'), X=it('X'), P=it('P');
+const Um=sb('U','m'), Im=sb('I','m'), Em=sb('E','m'), Ue=sb('U','eff'), Ie=sb('I','eff'), Ee=sb('E','eff'), w0=sb('ω','0'), f0=sb('f','0'), u1=sb('u','1'), u2=sb('u','2');
+const Uc=cx(it('U')), Ic=cx(it('I')), Zc=cx(it('Z')), Ec=cx(it('E')), Z1=cx(sb('Z','1')), Z2=cx(sb('Z','2')), I1=cx(sb('I','1')), I2=cx(sb('I','2')), U2c=cx(sb('U','2'));
+const wt=w+' '+t, cosw=p=>'cos('+wt+(p||'')+')', sinw=p=>'sin('+wt+(p||'')+')', dphi='|Δ'+phi+'|', dt='Δ'+t, pi='π', demi=FR('1','2');
+const Lw=L+' '+w, Cw=C+' '+w, jLw='j'+L+' '+w, jCw='j'+C+' '+w, ZC=FR('1',jCw), RCw=R+' '+C+' '+w, XLC=Lw+' − '+FR('1',Cw), ZRLC=R+' + j('+XLC+')';
+const tq=(sit,q,ok,faux,pr,o)=>Qz(TX(''),sit,q,ok,faux,pr,Object.assign({large:1},o));
+const eq=(sit,cible,ok,faux,pr,o)=>Qz(TX(''),sit,QE(cible),ok,faux,pr,Object.assign({large:[ok].concat(faux).some(h=>h.replace(/<[^>]+>/g,'').length>13)},o));
+const sq=(d,sit,q,ok,faux,pr,o)=>Qz(d,sit,q,ok,faux,pr,Object.assign({large:1},o));
+const se=(d,sit,cible,ok,faux,pr,o)=>Qz(d,sit,QE(cible),ok,faux,pr,Object.assign({large:[ok].concat(faux).some(h=>h.replace(/<[^>]+>/g,'').length>13)},o));
+
+/* ---------- oscillogramme : écran de 10 × 8 divisions ; c = [{f: x (div) → y (div), cls, nom, p}] ---------- */
+function scope(o){
+  const x0=20,y0=12,d=26,W=10*d,H=8*d,Xp=v=>x0+v*d,Yp=v=>y0+H/2-v*d; let s='<rect x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'" fill="#fff" stroke="#1b2a41" stroke-width="1.6"/>';
+  for(let k=1;k<10;k++) s+='<path stroke="'+(k===5?'#8d98a8':'#d0d7e0')+'" stroke-width="'+(k===5?1.3:1)+'" d="M'+Xp(k)+' '+y0+' V'+(y0+H)+'"/>';
+  for(let k=1;k<8;k++) s+='<path stroke="'+(k===4?'#8d98a8':'#d0d7e0')+'" stroke-width="'+(k===4?1.3:1)+'" d="M'+x0+' '+(y0+k*d)+' H'+(x0+W)+'"/>';
+  o.c.forEach((c,n)=>{ let dd=''; for(let k=0;k<=400;k++){ const v=10*k/400, y=Math.max(-4,Math.min(4,c.f(v))); dd+=(k?' L':'M')+Xp(v).toFixed(1)+' '+Yp(y).toFixed(1); }
+    const cls=c.cls===undefined?(n?'aux':'ask'):c.cls; s+='<path class="fil '+cls+'" style="fill:none" stroke-width="2.4" d="'+dd+'"/>'+(c.nom? etiq(c.nom,Xp(c.p[0]),Yp(c.p[1])+5,'middle',cls):''); });
+  if(o.cap) s+='<text class="txt" style="font-size:13px" x="'+(x0+W/2)+'" y="'+(y0+H+19)+'" text-anchor="middle">'+o.cap+'</text>';
+  return svgM(300,H+(o.cap?40:24),s);
+}
+const S2=Math.PI*2, sn=(A,Td,x0)=>v=>A*Math.cos(S2*(v-(x0||0))/Td);     // amplitude A (div), période Td (div), maximum en x0 (div)
+
+/* ---------- petites courbes servant de réponses ; fs = fonctions de u ∈ [0,1] ---------- */
+function mc(fs,o){
+  o=o||{}; const pos=o.pos, x0=14, x1=132, y0=pos?70:42, H=pos?56:34, Xp=v=>x0+v*(x1-x0-6), Yp=v=>y0-v*H; let s='<path d="M'+x0+' 6 V'+(pos?70:78)+' M'+x0+' '+y0+' H'+x1+'" stroke="#8d98a8" stroke-width="1.3" fill="none"/>';
+  s+='<path d="M'+(x0-3.5)+' 11 L'+x0+' 4 L'+(x0+3.5)+' 11 Z M'+(x1-6)+' '+(y0-3.5)+' L'+(x1+1)+' '+y0+' L'+(x1-6)+' '+(y0+3.5)+' Z" fill="#8d98a8"/>';
+  if(o.lev) s+='<path d="M'+x0+' '+Yp(o.lev[0])+' H'+(x1-8)+'" stroke="#8d98a8" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/><text x="'+(x0-3)+'" y="'+(Yp(o.lev[0])+4)+'" text-anchor="end" style="font:11px \'CMU Serif\',serif;fill:#1b2a41">'+o.lev[1]+'</text>';
+  s+='<text x="'+(x1+1)+'" y="'+(y0+13)+'" text-anchor="end" style="font:italic 11px \'CMU Serif\',serif;fill:#6b7890">'+(o.xl||'t')+'</text>';
+  [].concat(fs).forEach((fn,n)=>{ let dd=''; for(let k=0;k<=120;k++){ const v=k/120; dd+=(k?'L':'M')+Xp(v).toFixed(1)+' '+Yp(Math.max(pos?0:-1.05,Math.min(1.05,fn(v)))).toFixed(1)+' '; }
+    s+='<path d="'+dd+'" stroke="'+(n?'#1f6fd1':'#1b2a41')+'" stroke-width="'+(n?2:2.4)+'" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'; });
+  return '<svg class="mini" viewBox="0 0 140 84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="courbe">'+s+'</svg>';
+}
+const QC=(d,sit,q,ok,faux,pr)=>Qz(d||TX(''),sit,q,ok,faux,pr,{large:0});
+const co=(A,n,ph)=>v=>A*Math.cos(S2*n*v+(ph||0));
+
+/* ---------- circuits : moteur du jeu, source remplacée par un générateur sinusoïdal noté e ---------- */
+const gbf=s=>s.replace(/<g transform="translate\(([^)]*)\) rotate\([^)]*\)"><circle class="cmp" r="18"\/><path class="fil" d="M-18 0 L18 0"\/><\/g>/,'<g transform="translate($1)"><circle class="cmp" r="18"/><path class="fil" style="fill:none" stroke-width="2" d="M-11 0 Q-5.5 -11 0 0 T11 0"/></g>').replace('>E</tspan>','>e</tspan>');
+const circ=(el,q)=>gbf(dessiner({t:'dc',e:el},q));
+const src=()=>V([0,1],[0,0]);
+const cRC=q=>circ([src(),EL3k.R('R',[0,0],[1.6,0]),EL3k.C('C',[1.6,0],[1.6,1]),W([1.6,1],[0,1])],q);
+const cCR=q=>circ([src(),EL3k.C('C',[0,0],[1.6,0]),EL3k.R('R',[1.6,0],[1.6,1]),W([1.6,1],[0,1])],q);
+const cRL=q=>circ([src(),EL3k.R('R',[0,0],[1.6,0]),EL3k.L('L',[1.6,0],[1.6,1]),W([1.6,1],[0,1])],q);
+const cLR=q=>circ([src(),EL3k.L('L',[0,0],[1.6,0]),EL3k.R('R',[1.6,0],[1.6,1]),W([1.6,1],[0,1])],q);
+const cRLC=q=>circ([src(),EL3k.L('L',[0,0],[1,0]),EL3k.C('C',[1,0],[2,0]),EL3k.R('R',[2,0],[2,1]),W([2,1],[0,1])],q);        // u aux bornes de R
+const cRLC_C=q=>circ([src(),EL3k.R('R',[0,0],[1,0]),EL3k.L('L',[1,0],[2,0]),EL3k.C('C',[2,0],[2,1]),W([2,1],[0,1])],q);     // u aux bornes de C
+const cRLC_L=q=>circ([src(),EL3k.R('R',[0,0],[1,0]),EL3k.C('C',[1,0],[2,0]),EL3k.L('L',[2,0],[2,1]),W([2,1],[0,1])],q);     // u aux bornes de L
+const c2M=q=>circ([src(),EL3k.R('R1',[0,0],[1.4,0]),EL3k.C('C',[1.4,0],[1.4,1]),W([1.4,0],[2.8,0]),EL3k.R('R2',[2.8,0],[2.8,1]),W([2.8,1],[1.4,1],[0,1])],q);
+const uX=id=>[U('u',id)];
+
+/* =====================================================================
+   ACTIVITÉ 1 — SIGNAL SINUSOÏDAL ET AMPLITUDE COMPLEXE
+   ===================================================================== */
+/* ---------- niveau 1 : lire un signal ---------- */
+const A1=[
+ se(scope({c:[{f:sn(3,5,0)}],cap:'2 V par division'}),'On observe une tension sinusoïdale à l’oscilloscope.','Amplitude '+Um,'6 V',['3 V','12 V','2 V'],['Le maximum est à 3 divisions au-dessus de l’axe.','3 × 2 V = 6 V']),
+ eq('La tension crête à crête d’un signal sinusoïdal vaut 8 V.','Amplitude '+Um,'4 V',['8 V','16 V','5,7 V'],['La tension crête à crête va du minimum au maximum : elle vaut 2 '+Um]),
+ se(scope({c:[{f:sn(2.5,4,1)}],cap:'0,5 ms par division'}),'On observe une tension sinusoïdale à l’oscilloscope.','Période '+T,'2 ms',['4 ms','0,5 ms','1 ms'],['Une période occupe 4 divisions.','4 × 0,5 ms = 2 ms']),
+ eq('Un signal a pour période '+T+' = 2 ms.','Fréquence '+f,'500 Hz',['2 Hz','50 Hz','2000 Hz'],[f+' = '+FR('1',T)+' = '+FR('1','2·10<sup>−3</sup>')+' = 500 Hz']),
+ eq('La tension du secteur a pour fréquence '+f+' = 50 Hz.','Période '+T,'20 ms',['50 ms','2 ms','0,2 s'],[T+' = '+FR('1',f)+' = '+FR('1','50')+' s = 20 ms']),
+ eq('On considère un signal sinusoïdal de fréquence '+f+'.','Pulsation '+w,'2'+pi+' '+f,[FR(f,'2'+pi),FR('2'+pi,f),pi+' '+f],['En une période, la phase augmente de 2'+pi+' : '+w+' '+T+' = 2'+pi+', et '+f+' = '+FR('1',T)]),
+ eq('On considère un signal sinusoïdal de période '+T+'.','Pulsation '+w,FR('2'+pi,T),['2'+pi+' '+T,FR(T,'2'+pi),FR('1',T)],['En une période, la phase augmente de 2'+pi+' : '+w+' '+T+' = 2'+pi]),
+ eq(u+'('+t+') = 5 cos(100'+pi+' '+t+'), avec '+u+' en volts et '+t+' en secondes.','Amplitude '+Um,'5 V',['100'+pi+' V','10 V','3,5 V'],['L’amplitude est le facteur devant le cosinus']),
+ eq(u+'('+t+') = 5 cos(100'+pi+' '+t+'), avec '+u+' en volts et '+t+' en secondes.','Pulsation '+w,'100'+pi+' rad·s<sup>−1</sup>',['100 rad·s<sup>−1</sup>','50 rad·s<sup>−1</sup>','5 rad·s<sup>−1</sup>'],['La pulsation est le facteur devant '+t+' dans le cosinus']),
+ eq(u+'('+t+') = 5 cos(100'+pi+' '+t+'), avec '+u+' en volts et '+t+' en secondes.','Fréquence '+f,'50 Hz',['100 Hz','100'+pi+' Hz','5 Hz'],[w+' = 100'+pi+' rad·s<sup>−1</sup>.',f+' = '+FR(w,'2'+pi)+' = 50 Hz']),
+ tq('On considère la pulsation '+w+' d’un signal sinusoïdal.','Quelle est son unité ?','rad·s<sup>−1</sup>',['Hz·s','s','rad'],[wt+' est l’argument d’un cosinus : c’est un angle, en radians']),
+ tq('Un signal s’écrit '+u+'('+t+') = '+Um+' '+cosw(' + '+phi)+'.','Comment s’appelle '+phi+' ?','La phase à l’origine',['La pulsation','La période','Le déphasage par seconde'],['À '+t+' = 0, l’argument du cosinus vaut '+phi]),
+ eq('Un signal '+u+'('+t+') = '+Um+' '+cosw(' + '+phi)+' est maximal à '+t+' = 0.','Phase à l’origine '+phi,'0',[FR(pi,'2'),pi,'−'+FR(pi,'2')],['Le cosinus est maximal quand son argument est nul : '+phi+' = 0']),
+ sq(scope({c:[{f:v=>3*Math.sin(S2*v/5)}]}),'Le signal est nul à '+t+' = 0 (bord gauche de l’écran), puis il augmente.','Quelle écriture convient ?',Um+' '+cosw(' − '+FR(pi,'2')),[Um+' '+cosw(),Um+' '+cosw(' + '+FR(pi,'2')),Um+' '+cosw(' + '+pi)],['Le signal est un sinus : '+sinw()+' = '+cosw(' − '+FR(pi,'2'))]),
+ tq('On double la fréquence d’un signal sinusoïdal.','Que devient sa période ?','Elle est divisée par 2',['Elle double','Elle ne change pas','Elle est divisée par 4'],[T+' = '+FR('1',f)]),
+ tq('On double l’amplitude d’un signal sinusoïdal, sans toucher au réglage de fréquence.','Que devient sa période ?','Elle ne change pas',['Elle double','Elle est divisée par 2','Elle est multipliée par √2'],['L’amplitude et la période sont deux réglages indépendants']),
+ QC(null,'Quatre signaux sont affichés pendant la même durée.','Lequel a la plus grande fréquence ?',mc(co(0.9,5)),[mc(co(0.9,1)),mc(co(0.9,2)),mc(co(0.9,3))],['Fréquence la plus grande : période la plus courte, donc le plus de périodes pendant la même durée']),
+ QC(null,'On trace '+u+'('+t+') = 2 '+cosw()+', avec '+u+' en volts.','Quelle courbe convient ?',mc(co(0.9,2),{lev:[0.9,'2']}),[mc(co(0.9,2,-Math.PI/2),{lev:[0.9,'2']}),mc(co(0.45,2),{lev:[0.9,'2']}),mc(co(0.9,2,Math.PI),{lev:[0.9,'2']})],['À '+t+' = 0, le cosinus vaut 1 : la courbe part de son maximum, 2 V']),
+ tq('On considère une tension sinusoïdale '+u+'('+t+') = '+Um+' '+cosw()+'.','Que vaut sa valeur moyenne ?','0',[Um,FR(Um,'2'),FR(Um,'√2')],['Sur une période, le cosinus est autant positif que négatif']),
+ eq(u+'('+t+') = 1 + 2 '+cosw()+', avec '+u+' en volts.','Valeur moyenne','1 V',['2 V','3 V','0 V'],['La moyenne du cosinus est nulle : il reste la composante continue']),
+ tq('Un signal de fréquence 500 Hz est affiché pendant une durée de 10 ms.','Combien de périodes voit-on à l’écran ?','5',['2','20','50'],[T+' = 2 ms.','10 ms / 2 ms = 5']),
+ se(scope({c:[{f:sn(3,4,0.5)}],cap:'1 V par division'}),'On observe une tension sinusoïdale à l’oscilloscope.','Amplitude '+Um,'3 V',['6 V','1,5 V','4 V'],['Il y a 6 divisions entre le minimum et le maximum : la tension crête à crête vaut 6 V.','L’amplitude en est la moitié'])
+];
+
+/* ---------- niveau 2 : déphasage ---------- */
+const o12=(d2,A2)=>scope({c:[{f:sn(3,8,1),nom:'u_1',p:[1,3.55]},{f:sn(A2||2,8,1+d2),nom:'u_2',p:[1+d2+(d2<0?8:0),(A2||2)+0.55]}]});
+const A2=[
+ sq(o12(1.5),'On observe deux tensions de même fréquence.','Que peut-on dire de '+u2+' ?',u2+' est en retard sur '+u1,[u2+' est en avance sur '+u1,'Les deux tensions sont en phase','Les deux tensions sont en opposition de phase'],[u2+' atteint son maximum après '+u1]),
+ sq(o12(-1.5),'On observe deux tensions de même fréquence.','Que peut-on dire de '+u2+' ?',u2+' est en avance sur '+u1,[u2+' est en retard sur '+u1,'Les deux tensions sont en phase','Les deux tensions sont en opposition de phase'],[u2+' atteint son maximum avant '+u1]),
+ eq('Deux signaux de même période '+T+' sont décalés d’un quart de période.','Déphasage '+dphi,FR(pi,'2'),[FR(pi,'4'),pi,'2'+pi],['Une période correspond à 2'+pi+'.','Un quart de période : '+FR('2'+pi,'4')+' = '+FR(pi,'2')]),
+ eq('Deux signaux de même période '+T+' sont décalés d’une demi-période.','Déphasage '+dphi,pi,[FR(pi,'2'),'2'+pi,FR(pi,'4')],['Une période correspond à 2'+pi+' : une demi-période correspond à '+pi]),
+ eq('Deux signaux de même période '+T+' sont décalés d’une durée '+dt+'.','Déphasage '+dphi,FR('2'+pi+' '+dt,T),[FR(dt,T),FR('2'+pi+' '+T,dt),'2'+pi+' '+T+' '+dt],['Un décalage d’une période '+T+' correspond à 2'+pi+' : on fait une règle de trois']),
+ se(scope({c:[{f:sn(3,8,1),nom:'u_1',p:[1,3.55]},{f:sn(2,8,2),nom:'u_2',p:[2.2,2.55]}]}),'On observe deux tensions de même fréquence.','Déphasage '+dphi,FR(pi,'4'),[FR(pi,'8'),FR(pi,'2'),pi],['La période occupe 8 divisions et le décalage 1 division.',dphi+' = 2'+pi+' × '+FR('1','8')+' = '+FR(pi,'4')]),
+ tq('Deux signaux de même fréquence atteignent leur maximum au même instant.','Comment les qualifie-t-on ?','En phase',['En quadrature','En opposition de phase','En retard l’un sur l’autre'],['Le déphasage est nul']),
+ tq('Deux signaux de même fréquence : quand l’un est maximal, l’autre est minimal.','Comment les qualifie-t-on ?','En opposition de phase',['En phase','En quadrature','Synchrones'],['Le décalage est d’une demi-période : '+dphi+' = '+pi]),
+ tq('Deux signaux de même fréquence : quand l’un est maximal, l’autre est nul.','Comment les qualifie-t-on ?','En quadrature',['En phase','En opposition de phase','En résonance'],['Le décalage est d’un quart de période : '+dphi+' = '+FR(pi,'2')]),
+ tq(u1+' = '+cosw()+' et '+u2+' = '+cosw(' − '+FR(pi,'3'))+'.','Que peut-on dire de '+u2+' ?','Elle est en retard de '+FR(pi,'3')+' sur '+u1,['Elle est en avance de '+FR(pi,'3')+' sur '+u1,'Elle est en phase avec '+u1,'Elle est en opposition de phase avec '+u1],['Une phase à l’origine plus petite : le maximum arrive plus tard']),
+ tq(u1+' = '+cosw()+' et '+u2+' = '+cosw(' + '+FR(pi,'6'))+'.','Que peut-on dire de '+u2+' ?','Elle est en avance de '+FR(pi,'6')+' sur '+u1,['Elle est en retard de '+FR(pi,'6')+' sur '+u1,'Elle est en phase avec '+u1,'Elle est en quadrature avec '+u1],['Une phase à l’origine plus grande : le maximum arrive plus tôt']),
+ tq(u1+' = '+cosw()+' et '+u2+' = '+sinw()+'.','Que peut-on dire de '+u2+' ?','Elle est en retard de '+FR(pi,'2')+' sur '+u1,['Elle est en avance de '+FR(pi,'2')+' sur '+u1,'Elle est en phase avec '+u1,'Elle est en opposition de phase avec '+u1],[sinw()+' = '+cosw(' − '+FR(pi,'2'))]),
+ tq(u1+' = '+cosw()+' et '+u2+' = −'+cosw()+'.','Que peut-on dire des deux signaux ?','Ils sont en opposition de phase',['Ils sont en phase','Ils sont en quadrature',u2+' est en retard de '+FR(pi,'2')],['−'+cosw()+' = '+cosw(' + '+pi)]),
+ eq('Deux signaux ont pour phases à l’origine '+sb('φ','1')+' = '+FR(pi,'6')+' et '+sb('φ','2')+' = −'+FR(pi,'6')+'.','Déphasage de '+u2+' par rapport à '+u1,'−'+FR(pi,'3'),['+'+FR(pi,'3'),'0','−'+FR(pi,'6')],[sb('φ','2')+' − '+sb('φ','1')+' = −'+FR(pi,'6')+' − '+FR(pi,'6')]),
+ eq('Deux signaux de période 20 ms sont décalés de 5 ms.','Déphasage '+dphi,FR(pi,'2'),[FR(pi,'4'),pi,FR(pi,'5')],['5 ms représentent un quart de la période']),
+ eq('Deux signaux de période 6 ms sont déphasés de '+FR(pi,'3')+'.','Décalage temporel '+dt,'1 ms',['2 ms','3 ms','0,5 ms'],[FR(pi,'3')+' est un sixième de 2'+pi+' : le décalage vaut un sixième de la période']),
+ QC(null,'Chaque écran montre deux signaux de même fréquence.','Sur quel écran sont-ils en quadrature ?',mc([co(0.9,2),co(0.6,2,-Math.PI/2)]),[mc([co(0.9,2),co(0.6,2)]),mc([co(0.9,2),co(0.6,2,Math.PI)]),mc([co(0.9,2),co(0.6,2,-Math.PI/4)])],['En quadrature, l’un des signaux est nul quand l’autre est maximal']),
+ tq('On veut définir le déphasage entre deux signaux sinusoïdaux.','Quelle condition faut-il ?','Ils ont la même fréquence',['Ils ont la même amplitude','Ils ont la même unité','Ils ont la même valeur moyenne'],['Si les fréquences diffèrent, le décalage entre les deux signaux change sans cesse']),
+ tq('Deux signaux de même amplitude et de même fréquence sont en opposition de phase.','Que vaut leur somme ?','Elle est nulle à tout instant',['Un signal d’amplitude double','Un signal de fréquence double','Un signal en quadrature avec les deux autres'],[cosw()+' + '+cosw(' + '+pi)+' = 0'])
+];
+
+/* ---------- niveau 3 : du signal à l'amplitude complexe, et retour ---------- */
+const ej=s=>ex('j'+s);
+const A3=[
+ eq(u+'('+t+') = '+Um+' '+cosw(' + '+phi)+'.','Amplitude complexe '+Uc,Um+' '+ej(phi),[Um+' '+ej(wt),Um+' cos '+phi,Um+' '+ex('−j'+phi)],['On garde l’amplitude et la phase à l’origine ; le facteur '+ej(wt)+' est mis à part']),
+ eq(u+'('+t+') = '+Um+' '+cosw(' + '+phi)+'.','Signal complexe associé',Um+' '+ex('j('+wt+' + '+phi+')'),[Um+' '+ej(phi),Um+' '+ex(wt+' + '+phi),'j '+Um+' '+cosw(' + '+phi)],['Le cosinus est la partie réelle de l’exponentielle complexe']),
+ tq('On a obtenu le signal complexe '+cx(u)+'('+t+') = '+Uc+' '+ej(wt)+'.','Comment retrouver le signal réel ?','On prend sa partie réelle',['On prend son module','On prend sa partie imaginaire','On prend son argument'],[u+'('+t+') = Re('+Uc+' '+ej(wt)+') = '+Um+' '+cosw(' + '+phi)]),
+ tq('On considère l’amplitude complexe '+Uc+' d’une tension.','Que représente son module ?','L’amplitude '+Um,['La phase à l’origine','La valeur moyenne','La pulsation'],['|'+Um+' '+ej(phi)+'| = '+Um]),
+ tq('On considère l’amplitude complexe '+Uc+' d’une tension.','Que représente son argument ?','La phase à l’origine '+phi,['L’amplitude '+Um,'La période','La valeur efficace'],['arg('+Um+' '+ej(phi)+') = '+phi]),
+ eq(u+'('+t+') = 6 '+cosw()+'.','Amplitude complexe '+Uc,'6',['6j','6 '+ej(wt),'−6'],['Amplitude 6, phase à l’origine nulle : '+Uc+' = 6 '+ex('j0')]),
+ eq(u+'('+t+') = 3 '+cosw(' − '+FR(pi,'6'))+'.','Amplitude complexe '+Uc,'3 '+ex('−j'+pi+'/6'),['3 '+ex('+j'+pi+'/6'),'3','−'+FR(pi,'6')],['Amplitude 3, phase à l’origine −'+FR(pi,'6')]),
+ eq(u+'('+t+') = 5 '+sinw()+'.','Amplitude complexe '+Uc,'−5j',['5j','5','−5'],[sinw()+' = '+cosw(' − '+FR(pi,'2'))+'.',Uc+' = 5 '+ex('−j'+pi+'/2')+' = −5j']),
+ eq(u+'('+t+') = −3 '+cosw()+'.','Amplitude complexe '+Uc,'−3',['3','3j','−3j'],['−'+cosw()+' = '+cosw(' + '+pi)+'.',Uc+' = 3 '+ex('j'+pi)+' = −3']),
+ eq('L’amplitude complexe d’une tension vaut '+Uc+' = 2j.','Signal réel '+u+'('+t+')','2 '+cosw(' + '+FR(pi,'2')),['2 '+cosw(),'2 '+cosw(' − '+FR(pi,'2')),'2 '+sinw()],['2j = 2 '+ex('j'+pi+'/2')+' : amplitude 2, phase à l’origine '+FR(pi,'2')]),
+ eq('L’amplitude complexe d’une tension vaut '+Uc+' = −4.','Signal réel '+u+'('+t+')','4 '+cosw(' + '+pi),['4 '+cosw(),'4 '+cosw(' + '+FR(pi,'2')),'−4 '+cosw(' + '+pi)],['−4 = 4 '+ex('j'+pi)+' : amplitude 4, phase à l’origine '+pi]),
+ eq('On considère le nombre complexe 1 + j.','Module','√2',['2','1','0'],[rac('1<sup>2</sup> + 1<sup>2</sup>')+' = √2']),
+ eq('On considère le nombre complexe 1 + j.','Argument',FR(pi,'4'),[FR(pi,'2'),'−'+FR(pi,'4'),'0'],['Partie réelle et partie imaginaire égales et positives : tan '+phi+' = 1']),
+ eq('On considère le nombre complexe 1 − j.','Argument','−'+FR(pi,'4'),['+'+FR(pi,'4'),'−'+FR(pi,'2'),FR('3'+pi,'4')],['Partie réelle positive, partie imaginaire négative : tan '+phi+' = −1']),
+ eq('On considère le nombre complexe 3 + 4j.','Module','5',['7','25','1'],[rac('3<sup>2</sup> + 4<sup>2</sup>')+' = '+rac('25')]),
+ eq('On considère le nombre complexe '+FR('1','1 + j')+'.','Module',FR('1','√2'),['√2',FR('1','2'),'1'],['Le module d’un quotient est le quotient des modules : '+FR('1','|1 + j|')]),
+ eq('On considère le nombre complexe '+FR('1','1 + j'+x)+', avec '+x+' &gt; 0.','Argument','−arctan '+x,['+arctan '+x,'arctan '+FR('1',x),'−'+x],['L’argument d’un quotient est la différence des arguments : 0 − arctan '+x]),
+ tq('On calcule le module d’un quotient de deux nombres complexes.','Que vaut-il ?','Le quotient des modules',['La différence des modules','Le produit des modules','Le module de la différence'],['|'+FR(Z1,Z2)+'| = '+FR('|'+Z1+'|','|'+Z2+'|')]),
+ tq('On calcule l’argument d’un quotient de deux nombres complexes.','Que vaut-il ?','La différence des arguments',['Le quotient des arguments','La somme des arguments','Le produit des arguments'],['arg('+FR(Z1,Z2)+') = arg '+Z1+' − arg '+Z2]),
+ eq('On considère le nombre complexe '+ex('j'+pi+'/2')+'.','Écriture simple','j',['−j','1','−1'],['cos '+FR(pi,'2')+' + j sin '+FR(pi,'2')+' = j']),
+ eq('On considère le nombre complexe '+FR('1','j')+'.','Écriture simple','−j',['j','1','−1'],['On multiplie en haut et en bas par j : '+FR('j','j<sup>2</sup>')+' = '+FR('j','−1')]),
+ eq('On considère le nombre complexe −j.','Argument','−'+FR(pi,'2'),['+'+FR(pi,'2'),pi,'0'],['−j = '+ex('−j'+pi+'/2')]),
+ tq('En notation complexe, on dérive un signal par rapport au temps.','À quoi cela revient-il ?','À multiplier par j'+w,['À diviser par j'+w,'À multiplier par '+w,'À multiplier par −'+c2(w)],['La dérivée de '+ej(wt)+' est j'+w+' '+ej(wt)]),
+ tq('En notation complexe, on cherche une primitive d’un signal.','À quoi cela revient-il ?','À diviser par j'+w,['À multiplier par j'+w,'À diviser par '+w,'À multiplier par −j'],['C’est l’opération inverse de la dérivation']),
+ tq('On multiplie une amplitude complexe par j.','Quel est l’effet sur le signal ?','Il est déphasé de +'+FR(pi,'2')+', son amplitude ne change pas',['Son amplitude est multipliée par 2','Il est déphasé de '+pi,'Il est déphasé de −'+FR(pi,'2')+', son amplitude ne change pas'],['j = '+ex('j'+pi+'/2')+' : module 1, argument '+FR(pi,'2')])
+];
+
+/* =====================================================================
+   ACTIVITÉ 2 — IMPÉDANCES
+   ===================================================================== */
+/* ---------- niveau 1 : résistance, bobine, condensateur ---------- */
+const ZL=sb(cx(it('Z')),'L'), ZCn=sb(cx(it('Z')),'C'), ZR=sb(cx(it('Z')),'R');
+const B1=[
+ eq('Un dipôle, en convention récepteur, est soumis à la tension '+Uc+' et parcouru par l’intensité '+Ic+'.','Impédance complexe '+Zc,FR(Uc,Ic),[FR(Ic,Uc),Uc+' '+Ic,FR(Um,Ic)],['C’est la loi d’Ohm généralisée : '+Uc+' = '+Zc+' '+Ic]),
+ eq('On considère une résistance '+R+'.','Impédance complexe',R,['j'+R+' '+w,FR('1',R),FR(R,'j'+w)],[u+' = '+R+' '+i+' : la relation ne change pas en complexe']),
+ eq('On considère une bobine idéale d’inductance '+L+'.','Impédance complexe',jLw,[FR('1',jLw),Lw,FR(L,'j'+w)],[u+' = '+L+' '+DER(i)+' devient '+Uc+' = '+jLw+' '+Ic]),
+ eq('On considère un condensateur de capacité '+C+'.','Impédance complexe',ZC,[jCw,FR('1',Cw),FR('j',Cw)],[i+' = '+C+' '+DER(u)+' devient '+Ic+' = '+jCw+' '+Uc]),
+ eq('On considère une bobine idéale d’inductance '+L+'.','Module de son impédance',Lw,[FR('1',Lw),L,jLw],['|'+jLw+'| = '+Lw]),
+ eq('On considère un condensateur de capacité '+C+'.','Module de son impédance',FR('1',Cw),[Cw,C,ZC],['|'+ZC+'| = '+FR('1',Cw)]),
+ eq('On considère une bobine idéale.','Argument de son impédance','+'+FR(pi,'2'),['−'+FR(pi,'2'),'0',pi],[jLw+' est un imaginaire pur positif']),
+ eq('On considère un condensateur.','Argument de son impédance','−'+FR(pi,'2'),['+'+FR(pi,'2'),'0',pi],[ZC+' = −'+FR('j',Cw)+' est un imaginaire pur négatif']),
+ eq('On considère une résistance.','Argument de son impédance','0',['+'+FR(pi,'2'),'−'+FR(pi,'2'),pi],[R+' est un réel positif']),
+ tq('Une bobine idéale est en régime sinusoïdal, en convention récepteur.','Comment est la tension par rapport à l’intensité ?','En avance de '+FR(pi,'2'),['En retard de '+FR(pi,'2'),'En phase','En opposition de phase'],['arg '+Zc+' = arg '+Uc+' − arg '+Ic+' = +'+FR(pi,'2')]),
+ tq('Un condensateur est en régime sinusoïdal, en convention récepteur.','Comment est la tension par rapport à l’intensité ?','En retard de '+FR(pi,'2'),['En avance de '+FR(pi,'2'),'En phase','En opposition de phase'],['arg '+Zc+' = arg '+Uc+' − arg '+Ic+' = −'+FR(pi,'2')]),
+ tq('Une résistance est en régime sinusoïdal, en convention récepteur.','Comment est la tension par rapport à l’intensité ?','En phase',['En avance de '+FR(pi,'2'),'En retard de '+FR(pi,'2'),'En opposition de phase'],['L’impédance '+R+' est réelle : son argument est nul']),
+ tq('On considère le module d’une impédance.','Quelle est son unité ?','L’ohm',['Le volt','Le henry','Il est sans unité'],['C’est le rapport de l’amplitude d’une tension par celle d’une intensité']),
+ tq('Pour une bobine idéale, '+u+' = '+L+' '+DER(i)+'.','Que devient cette relation en notation complexe ?',Uc+' = '+jLw+' '+Ic,[Uc+' = '+FR(Ic,jLw),Uc+' = '+L+' '+Ic,Ic+' = '+jLw+' '+Uc],['Dériver revient à multiplier par j'+w]),
+ tq('Pour un condensateur, '+i+' = '+C+' '+DER(u)+'.','Que devient cette relation en notation complexe ?',Ic+' = '+jCw+' '+Uc,[Uc+' = '+jCw+' '+Ic,Ic+' = '+FR(Uc,jCw),Ic+' = '+C+' '+Uc],['Dériver revient à multiplier par j'+w]),
+ tq('L’impédance d’un condensateur vaut '+ZC+'.','Quelle autre écriture est correcte ?','−'+FR('j',Cw),['+'+FR('j',Cw),'−'+jCw,FR('1',Cw)],[FR('1','j')+' = −j']),
+ tq('On double la fréquence du générateur.','Que devient le module de l’impédance d’une bobine ?','Il double',['Il est divisé par 2','Il ne change pas','Il est multiplié par 4'],['|'+ZL+'| = '+Lw+' est proportionnel à '+w]),
+ tq('On double la fréquence du générateur.','Que devient le module de l’impédance d’un condensateur ?','Il est divisé par 2',['Il double','Il ne change pas','Il est divisé par 4'],['|'+ZCn+'| = '+FR('1',Cw)+' est inversement proportionnel à '+w]),
+ tq('On double la fréquence du générateur.','Que devient l’impédance d’une résistance ?','Elle ne change pas',['Elle double','Elle est divisée par 2','Elle devient imaginaire'],[ZR+' = '+R+' ne dépend pas de '+w]),
+ eq('Une bobine idéale est soumise à une tension sinusoïdale d’amplitude '+Um+'.','Amplitude de l’intensité '+Im,FR(Um,Lw),[Um+' '+Lw,FR(Lw,Um),FR(Um,L)],[Um+' = |'+Zc+'| '+Im+' avec |'+Zc+'| = '+Lw]),
+ eq('Un condensateur est parcouru par une intensité sinusoïdale d’amplitude '+Im+'.','Amplitude de la tension '+Um,FR(Im,Cw),[Im+' '+Cw,FR(Cw,Im),FR(Im,C)],[Um+' = |'+Zc+'| '+Im+' avec |'+Zc+'| = '+FR('1',Cw)]),
+ tq('À une fréquence donnée, un dipôle a pour impédance '+Zc+' = −50j Ω.','De quel dipôle s’agit-il ?','Un condensateur',['Une bobine','Une résistance','Un fil'],['Imaginaire pur négatif : −'+FR('j',Cw)]),
+ tq('À une fréquence donnée, un dipôle a pour impédance '+Zc+' = 20j Ω.','De quel dipôle s’agit-il ?','Une bobine',['Un condensateur','Une résistance','Un interrupteur ouvert'],['Imaginaire pur positif : '+jLw]),
+ sq(scope({c:[{f:sn(3,8,1),nom:'u',p:[1,3.55]},{f:sn(2,8,3),nom:'i',p:[3,2.55]}]}),'On observe la tension '+u+' aux bornes d’un dipôle et l’intensité '+i+' qui le traverse (convention récepteur).','De quel dipôle s’agit-il ?','Une bobine',['Un condensateur','Une résistance','On ne peut pas savoir'],[i+' atteint son maximum un quart de période après '+u+' : '+u+' est en avance de '+FR(pi,'2')+' sur '+i]),
+ QC(null,'On trace le module de l’impédance d’un condensateur en fonction de la pulsation.','Quelle courbe convient ?',mc(v=>Math.min(1.05,0.12/(v+0.02)),{pos:1,xl:'ω'}),[mc(v=>v,{pos:1,xl:'ω'}),mc(v=>0.6,{pos:1,xl:'ω'}),mc(v=>v*v,{pos:1,xl:'ω'})],['|'+ZCn+'| = '+FR('1',Cw)+' : très grand en basse fréquence, il tend vers 0 en haute fréquence'])
+];
+
+/* ---------- niveau 2 : associations ---------- */
+const B2=[
+ eq('Deux dipôles d’impédances '+Z1+' et '+Z2+' sont en série.','Impédance équivalente',Z1+' + '+Z2,[FR(Z1+' '+Z2,Z1+' + '+Z2),Z1+' '+Z2,FR('1',Z1)+' + '+FR('1',Z2)],['En série, les impédances s’ajoutent, comme des résistances']),
+ eq('Deux dipôles d’impédances '+Z1+' et '+Z2+' sont en parallèle.','Impédance équivalente',FR(Z1+' '+Z2,Z1+' + '+Z2),[Z1+' + '+Z2,FR(Z1+' + '+Z2,Z1+' '+Z2),Z1+' '+Z2],['En parallèle, ce sont les inverses qui s’ajoutent : '+FR('1',Zc)+' = '+FR('1',Z1)+' + '+FR('1',Z2)]),
+ eq('Une résistance '+R+' et une bobine '+L+' sont en série.','Impédance équivalente',R+' + '+jLw,[R+' + '+FR('1',jLw),FR('j'+R+' '+Lw,R+' + '+jLw),R+' + '+Lw],['En série, on ajoute les impédances '+R+' et '+jLw]),
+ eq('Une résistance '+R+' et un condensateur '+C+' sont en série.','Impédance équivalente',R+' + '+ZC,[R+' + '+jCw,FR(R,'1 + j'+RCw),R+' + '+FR('1',Cw)],['En série, on ajoute les impédances '+R+' et '+ZC]),
+ eq('Une résistance '+R+', une bobine '+L+' et un condensateur '+C+' sont en série.','Impédance équivalente',ZRLC,[R+' + j('+Lw+' + '+FR('1',Cw)+')',R+' + j('+Lw+' − '+Cw+')',R+' + '+Lw+' − '+FR('1',Cw)],[jLw+' + '+ZC+' = '+jLw+' − '+FR('j',Cw)]),
+ eq('Une résistance '+R+' et un condensateur '+C+' sont en parallèle.','Impédance équivalente',FR(R,'1 + j'+RCw),[R+' + '+ZC,FR(R,'1 − j'+RCw),FR('j'+RCw,'1 + j'+RCw)],[FR('1',Zc)+' = '+FR('1',R)+' + '+jCw+' = '+FR('1 + j'+RCw,R)]),
+ eq('Une résistance '+R+' et une bobine '+L+' sont en parallèle.','Impédance équivalente',FR('j'+R+' '+Lw,R+' + '+jLw),[R+' + '+jLw,FR(R+' + '+jLw,'j'+R+' '+Lw),FR(R,R+' + '+jLw)],['Produit sur somme : '+FR(R+' × '+jLw,R+' + '+jLw)]),
+ eq('Une bobine '+L+' et un condensateur '+C+' sont en série.','Impédance équivalente','j('+XLC+')',['j('+Lw+' + '+FR('1',Cw)+')',XLC,'j('+Lw+' − '+Cw+')'],[jLw+' + '+ZC+' = '+jLw+' − '+FR('j',Cw)]),
+ eq('Une bobine '+L+' et un condensateur '+C+' sont en parallèle.','Impédance équivalente',FR(jLw,'1 − '+L+' '+C+' '+c2(w)),[FR(jLw,'1 + '+L+' '+C+' '+c2(w)),'j('+XLC+')',FR('1 − '+L+' '+C+' '+c2(w),jLw)],[FR('1',Zc)+' = '+FR('1',jLw)+' + '+jCw+' = '+FR('1 − '+L+' '+C+' '+c2(w),jLw)]),
+ eq('On considère l’impédance '+Zc+' = '+R+' + '+jLw+'.','Module',rac(c2(R)+' + '+c2(L)+' '+c2(w)),[R+' + '+Lw,rac(c2(R)+' − '+c2(L)+' '+c2(w)),rac(R+' + '+Lw)],['Module : racine de la somme des carrés de la partie réelle et de la partie imaginaire']),
+ eq('On considère l’impédance '+Zc+' = '+R+' + '+jLw+'.','Argument','arctan '+FR(Lw,R),['arctan '+FR(R,Lw),'−arctan '+FR(Lw,R),FR(Lw,R)],['tan(arg '+Zc+') = partie imaginaire / partie réelle, avec une partie réelle positive']),
+ eq('On considère l’impédance '+Zc+' = '+R+' + '+ZC+'.','Module',rac(c2(R)+' + '+FR('1',c2(C)+' '+c2(w))),[R+' + '+FR('1',Cw),rac(c2(R)+' + '+c2(C)+' '+c2(w)),rac(c2(R)+' − '+FR('1',c2(C)+' '+c2(w)))],[Zc+' = '+R+' − '+FR('j',Cw)+' : partie réelle '+R+', partie imaginaire −'+FR('1',Cw)]),
+ tq('On considère l’impédance '+Zc+' = '+R+' + '+ZC+'.','Que peut-on dire de son argument ?','Il est compris entre −'+FR(pi,'2')+' et 0',['Il est compris entre 0 et '+FR(pi,'2'),'Il vaut exactement −'+FR(pi,'2'),'Il est nul'],['Partie réelle positive, partie imaginaire négative']),
+ eq('Deux condensateurs identiques de capacité '+C+' sont en série.','Impédance équivalente',FR('2',jCw),[FR('1','2'+jCw),'2'+jCw,ZC],[ZC+' + '+ZC+'. La capacité équivalente est '+FR(C,'2')]),
+ eq('Deux bobines '+sb('L','1')+' et '+sb('L','2')+' sont en série.','Impédance équivalente','j('+sb('L','1')+' + '+sb('L','2')+') '+w,['j'+FR(sb('L','1')+' '+sb('L','2'),sb('L','1')+' + '+sb('L','2'))+' '+w,FR('1','j('+sb('L','1')+' + '+sb('L','2')+') '+w),'j '+sb('L','1')+' '+sb('L','2')+' '+c2(w)],['j'+sb('L','1')+' '+w+' + j'+sb('L','2')+' '+w+' : les inductances s’ajoutent']),
+ eq('Deux condensateurs '+sb('C','1')+' et '+sb('C','2')+' sont en parallèle.','Impédance équivalente',FR('1','j('+sb('C','1')+' + '+sb('C','2')+') '+w),['j('+sb('C','1')+' + '+sb('C','2')+') '+w,FR('1','j'+sb('C','1')+' '+w)+' + '+FR('1','j'+sb('C','2')+' '+w),FR('1','j '+sb('C','1')+' '+sb('C','2')+' '+w)],['En parallèle, les inverses s’ajoutent : '+FR('1',Zc)+' = j'+sb('C','1')+' '+w+' + j'+sb('C','2')+' '+w]),
+ eq('Une bobine '+L+' et un condensateur '+C+' sont en série, à la pulsation '+w+' = '+FR('1',rac(L+' '+C))+'.','Impédance de l’association','0',['Infinie','2'+jLw,jLw],['À cette pulsation, '+Lw+' = '+FR('1',Cw)+' : les deux impédances se compensent']),
+ tq('Un dipôle a pour impédance '+Zc+' = '+R+' + j'+X+', avec '+X+' &gt; 0.','Comment le qualifie-t-on ?','Inductif : la tension est en avance sur l’intensité',['Capacitif : la tension est en retard sur l’intensité','Résistif : la tension est en phase avec l’intensité','Capacitif : la tension est en avance sur l’intensité'],['Partie imaginaire positive, comme pour une bobine : l’argument de '+Zc+' est positif']),
+ tq('Un dipôle a pour impédance '+Zc+' = '+R+' + j'+X+', avec '+X+' &lt; 0.','Comment le qualifie-t-on ?','Capacitif : la tension est en retard sur l’intensité',['Inductif : la tension est en avance sur l’intensité','Résistif : la tension est en phase avec l’intensité','Inductif : la tension est en retard sur l’intensité'],['Partie imaginaire négative, comme pour un condensateur : l’argument de '+Zc+' est négatif']),
+ tq('On compare quatre grandeurs.','Laquelle n’est pas homogène à une impédance ?',RCw,[R,Lw,FR('1',Cw)],[R+', '+Lw+' et '+FR('1',Cw)+' sont en ohms.',RCw+' = '+FR(R,'1/('+Cw+')')+' est un rapport de deux impédances : sans dimension'])
+];
+
+/* ---------- niveau 3 : basse et haute fréquence ---------- */
+const BF='en basse fréquence', HF='en haute fréquence', amp='Amplitude de '+u;
+const B3=[
+ tq('On étudie un condensateur '+BF+'.','À quoi est-il équivalent ?','Un interrupteur ouvert',['Un fil','Une résistance '+R,'Un générateur'],['|'+ZCn+'| = '+FR('1',Cw)+' tend vers l’infini quand '+w+' tend vers 0']),
+ tq('On étudie un condensateur '+HF+'.','À quoi est-il équivalent ?','Un fil',['Un interrupteur ouvert','Une résistance '+R,'Une bobine'],['|'+ZCn+'| = '+FR('1',Cw)+' tend vers 0 quand '+w+' tend vers l’infini']),
+ tq('On étudie une bobine idéale '+BF+'.','À quoi est-elle équivalente ?','Un fil',['Un interrupteur ouvert','Une résistance '+R,'Un condensateur'],['|'+ZL+'| = '+Lw+' tend vers 0 quand '+w+' tend vers 0']),
+ tq('On étudie une bobine idéale '+HF+'.','À quoi est-elle équivalente ?','Un interrupteur ouvert',['Un fil','Une résistance '+R,'Un générateur'],['|'+ZL+'| = '+Lw+' tend vers l’infini quand '+w+' tend vers l’infini']),
+ tq('Un condensateur se comporte comme un interrupteur ouvert '+BF+'.','Pourquoi ?','Le module de son impédance tend vers l’infini',['Le module de son impédance tend vers 0','Sa capacité tend vers 0','Sa tension s’annule'],['|'+ZCn+'| = '+FR('1',Cw)+' : aucun courant ne peut passer']),
+ se(cRC(uX('C')),'On se place '+BF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un interrupteur ouvert : pas de courant, donc pas de tension aux bornes de '+R+'.','Toute la tension du générateur se retrouve aux bornes de '+C]),
+ se(cRC(uX('C')),'On se place '+HF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un fil : la tension à ses bornes est nulle']),
+ se(cCR(uX('R')),'On se place '+BF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un interrupteur ouvert : pas de courant, donc '+u+' = '+R+' '+i+' = 0']),
+ se(cCR(uX('R')),'On se place '+HF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un fil : '+R+' est directement aux bornes du générateur']),
+ se(cRL(uX('L')),'On se place '+BF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['La bobine est équivalente à un fil : la tension à ses bornes est nulle']),
+ se(cRL(uX('L')),'On se place '+HF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['La bobine est équivalente à un interrupteur ouvert : pas de courant, donc pas de tension aux bornes de '+R]),
+ se(cLR(uX('R')),'On se place '+BF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['La bobine est équivalente à un fil : '+R+' est directement aux bornes du générateur']),
+ se(cLR(uX('R')),'On se place '+HF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['La bobine est équivalente à un interrupteur ouvert : pas de courant, donc '+u+' = '+R+' '+i+' = 0']),
+ se(cRLC(uX('R')),'On se place '+BF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un interrupteur ouvert : pas de courant dans '+R]),
+ se(cRLC(uX('R')),'On se place '+HF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['La bobine est équivalente à un interrupteur ouvert : pas de courant dans '+R]),
+ se(cRLC_C(uX('C')),'On se place '+BF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['Bobine équivalente à un fil, condensateur à un interrupteur ouvert : pas de courant.','Toute la tension du générateur se retrouve aux bornes de '+C]),
+ se(cRLC_L(uX('L')),'On se place '+HF+'.',amp,Em,['0',FR(Em,'2'),FR(Em,'√2')],['Condensateur équivalent à un fil, bobine à un interrupteur ouvert : pas de courant.','Toute la tension du générateur se retrouve aux bornes de '+L]),
+ sq(cRC(),'On cherche le schéma équivalent de ce circuit '+HF+'.','Lequel est correct ?','Le condensateur est remplacé par un fil',['Le condensateur est remplacé par un interrupteur ouvert','La résistance est remplacée par un fil','Le circuit ne change pas'],['|'+ZCn+'| = '+FR('1',Cw)+' tend vers 0 en haute fréquence']),
+ sq(cRLC(),'On cherche le schéma équivalent de ce circuit '+BF+'.','Lequel est correct ?','Bobine : fil ; condensateur : interrupteur ouvert',['Bobine : interrupteur ouvert ; condensateur : fil','Bobine et condensateur : fils','Bobine et condensateur : interrupteurs ouverts'],['En basse fréquence, '+Lw+' tend vers 0 et '+FR('1',Cw)+' tend vers l’infini']),
+ se(c2M(uX('C')),'Les deux résistances sont identiques. On se place '+BF+'.',amp,FR(Em,'2'),[Em,'0',FR(Em,'√2')],['Le condensateur est équivalent à un interrupteur ouvert : il reste deux résistances identiques en série.','Pont diviseur : la moitié de la tension du générateur']),
+ se(c2M(uX('C')),'Les deux résistances sont identiques. On se place '+HF+'.',amp,'0',[Em,FR(Em,'2'),FR(Em,'√2')],['Le condensateur est équivalent à un fil : la tension à ses bornes est nulle']),
+ tq('Un circuit RC série est alimenté '+BF+'.','Que vaut l’amplitude de l’intensité ?','0',[FR(Em,R),FR(Em,'2'+R),'Elle est infinie'],['Le condensateur est équivalent à un interrupteur ouvert']),
+ tq('On étudie un circuit RC série.','Que signifie « basse fréquence » ?',w+' ≪ '+FR('1',R+' '+C),[w+' ≫ '+FR('1',R+' '+C),w+' = '+FR('1',R+' '+C),w+' ≪ '+R+' '+C],['On compare '+w+' à l’inverse de la constante de temps '+R+' '+C+' : '+RCw+' ≪ 1'])
+];
+
+/* ---------- niveau 4 : lois de Kirchhoff en complexe ---------- */
+const B4=[
+ tq('On étudie un circuit linéaire en régime sinusoïdal établi.','À quoi appliquer la loi des nœuds et la loi des mailles ?','Aux amplitudes complexes',['Aux amplitudes réelles','Aux valeurs efficaces','Aux phases à l’origine'],['Les lois sont vraies à chaque instant pour les signaux réels, donc pour les signaux complexes']),
+ tq('Dans une maille, deux tensions sinusoïdales ont pour amplitudes '+sb('U','1m')+' et '+sb('U','2m')+'.','Leur somme a-t-elle pour amplitude '+sb('U','1m')+' + '+sb('U','2m')+' ?','Non, sauf si elles sont en phase',['Oui, toujours','Oui, si elles ont la même fréquence','Non, c’est toujours la différence'],['On additionne les amplitudes complexes, pas leurs modules']),
+ sq(cRC(),'On note '+Ic+' l’amplitude complexe de l’intensité dans la maille.','Quelle est la loi des mailles ?',Ec+' = '+R+' '+Ic+' + '+FR(Ic,jCw),[Ec+' = '+R+' '+Ic+' + '+jCw+' '+Ic,Ec+' = '+R+' '+Ic+' − '+FR(Ic,jCw),Ec+' = '+R+' '+Ic+' + '+FR(Ic,Cw)],['Tension aux bornes de '+R+' : '+R+' '+Ic+'.','Tension aux bornes de '+C+' : '+ZC+' '+Ic]),
+ se(cRC(),'On cherche l’intensité dans la maille.',Ic,FR(Ec,R+' + '+ZC),[FR(Ec,R+' + '+jCw),Ec+' ('+R+' + '+ZC+')',FR(Ec,R)],['Les deux dipôles sont en série : '+Ec+' = ('+R+' + '+ZC+') '+Ic]),
+ se(cRC(uX('C')),'On cherche l’amplitude complexe de '+u+'.',Uc,FR(Ec,'1 + j'+RCw),[FR(Ec+' j'+RCw,'1 + j'+RCw),FR(Ec,'1 − j'+RCw),FR(Ec,'1 + '+RCw)],['Pont diviseur : '+Uc+' = '+Ec+' '+FR(ZC,R+' + '+ZC)+'.','On multiplie en haut et en bas par '+jCw]),
+ se(cRC(uX('C')),'On a établi '+Uc+' = '+FR(Ec,'1 + j'+RCw)+'.',Um,FR(Em,rac('1 + ('+RCw+')<sup>2</sup>')),[FR(Em,'1 + '+RCw),FR(Em,rac('1 − ('+RCw+')<sup>2</sup>')),Em+' '+rac('1 + ('+RCw+')<sup>2</sup>')],['Le module d’un quotient est le quotient des modules']),
+ se(cRC(uX('C')),'On a établi '+Uc+' = '+FR(Ec,'1 + j'+RCw)+'.','Déphasage de '+u+' par rapport à '+e,'−arctan('+RCw+')',['+arctan('+RCw+')','−arctan '+FR('1',RCw),'−'+FR(pi,'2')],['arg '+Uc+' − arg '+Ec+' = 0 − arg(1 + j'+RCw+')']),
+ se(cCR(uX('R')),'On cherche l’amplitude complexe de '+u+'.',Uc,FR(Ec+' j'+RCw,'1 + j'+RCw),[FR(Ec,'1 + j'+RCw),FR(Ec+' j'+RCw,'1 − j'+RCw),FR(Ec,'j'+RCw)],['Pont diviseur : '+Uc+' = '+Ec+' '+FR(R,R+' + '+ZC)+'.','On multiplie en haut et en bas par '+jCw]),
+ se(cRL(uX('L')),'On cherche l’amplitude complexe de '+u+'.',Uc,FR(Ec+' '+jLw,R+' + '+jLw),[FR(Ec+' '+R,R+' + '+jLw),FR(Ec,R+' + '+jLw),FR(Ec+' '+jLw,R)],['Pont diviseur : la tension aux bornes de '+L+' est '+Ec+' '+FR(ZL,ZR+' + '+ZL)]),
+ se(cRL(),'On cherche l’amplitude de l’intensité.',Im,FR(Em,rac(c2(R)+' + '+c2(L)+' '+c2(w))),[FR(Em,R+' + '+Lw),FR(Em,R),FR(Em,rac(c2(R)+' − '+c2(L)+' '+c2(w)))],[Ic+' = '+FR(Ec,R+' + '+jLw)+', puis on prend le module']),
+ sq(cRL(),'On compare l’intensité '+i+' dans la maille à la tension '+e+' du générateur.','Que peut-on dire de '+i+' ?','Elle est en retard sur '+e,['Elle est en avance sur '+e,'Elle est en phase avec '+e,'Elle est en opposition de phase avec '+e],['arg '+Ic+' = arg '+Ec+' − arg('+R+' + '+jLw+'), et arg('+R+' + '+jLw+') est positif']),
+ sq(cRC(),'On compare l’intensité '+i+' dans la maille à la tension '+e+' du générateur.','Que peut-on dire de '+i+' ?','Elle est en avance sur '+e,['Elle est en retard sur '+e,'Elle est en phase avec '+e,'Elle est en opposition de phase avec '+e],['arg '+Ic+' = arg '+Ec+' − arg('+R+' + '+ZC+'), et arg('+R+' + '+ZC+') est négatif']),
+ se(cRLC(),'On cherche l’intensité dans la maille.',Ic,FR(Ec,ZRLC),[FR(Ec,R+' + j('+Lw+' + '+FR('1',Cw)+')'),FR(Ec,R),Ec+' ('+ZRLC+')'],['Les trois dipôles sont en série : on ajoute '+R+', '+jLw+' et '+ZC]),
+ eq('Deux impédances '+Z1+' et '+Z2+' en série sont soumises à la tension '+Ec+'.','Tension '+U2c+' aux bornes de '+Z2,Ec+' '+FR(Z2,Z1+' + '+Z2),[Ec+' '+FR(Z1,Z1+' + '+Z2),Ec+' '+FR(Z1+' + '+Z2,Z2),Ec+' '+FR(Z2,Z1)],['C’est le pont diviseur de tension, écrit avec des impédances']),
+ tq('On veut appliquer le pont diviseur de tension à deux impédances.','Quelle condition faut-il ?','Elles sont parcourues par la même intensité',['Elles sont soumises à la même tension','Elles sont de même nature','Elles ont le même module'],['Le pont diviseur ne vaut que pour des dipôles en série']),
+ tq('L’intensité '+Ic+' arrive à un nœud ; '+I1+' et '+I2+' en repartent.','Quelle est la loi des nœuds ?',Ic+' = '+I1+' + '+I2,[Im+' = '+sb('I','1m')+' + '+sb('I','2m'),Ic+' = '+I1+' − '+I2,Ic+' + '+I1+' + '+I2+' = '+Ec],['La loi des nœuds s’écrit avec les amplitudes complexes']),
+ se(c2M(uX('C')),'Les deux résistances valent '+R+'.',Uc,FR(Ec,'2 + j'+RCw),[FR(Ec,'1 + j'+RCw),FR(Ec,'2'),FR(Ec,'1 + 2j'+RCw)],['L’association de '+C+' et '+R+' en parallèle a pour impédance '+FR(R,'1 + j'+RCw)+'.','Pont diviseur avec la première résistance '+R]),
+ eq('Dans un circuit RC série, la tension aux bornes de '+R+' a pour amplitude 3 V et celle aux bornes de '+C+' a pour amplitude 4 V.','Amplitude de la tension du générateur','5 V',['7 V','1 V','3,5 V'],['Les deux tensions sont en quadrature : '+rac('3<sup>2</sup> + 4<sup>2</sup>')+' = 5 V']),
+ tq('Dans un circuit RC série, les tensions aux bornes de '+R+' et de '+C+' ont pour amplitudes 3 V et 4 V. Le générateur a pour amplitude 5 V.','Pourquoi pas 7 V ?','Les deux tensions sont en quadrature',['Les deux tensions sont en phase','Une partie de la tension est perdue dans les fils','Le générateur n’est pas idéal'],['Elles n’atteignent pas leur maximum au même instant : on additionne les amplitudes complexes']),
+ se(cRC(uX('C')),'On se place à la pulsation '+w+' = '+FR('1',R+' '+C)+'.',Um,FR(Em,'√2'),[Em,FR(Em,'2'),'0'],[Uc+' = '+FR(Ec,'1 + j')+', et |1 + j| = √2']),
+ se(cRC(uX('C')),'On se place à la pulsation '+w+' = '+FR('1',R+' '+C)+'.','Déphasage de '+u+' par rapport à '+e,'−'+FR(pi,'4'),['+'+FR(pi,'4'),'−'+FR(pi,'2'),'0'],[Uc+' = '+FR(Ec,'1 + j')+', et arg(1 + j) = '+FR(pi,'4')])
+];
+
+/* ---------- niveau 5 : valeurs efficaces, puissance moyenne et facteur de puissance ---------- */
+const cphi='cos '+phi, Pm='Puissance moyenne';
+const B5=[
+ eq('On considère une tension sinusoïdale d’amplitude '+Um+'.','Valeur efficace '+Ue,FR(Um,'√2'),[Um+' √2',FR(Um,'2'),Um],['La moyenne de '+c2(u)+' vaut '+FR(c2(Um),'2')+' : on en prend la racine']),
+ eq('La tension du secteur a pour valeur efficace 230 V.','Amplitude '+Um,'230 √2 ≈ 325 V',['230 V','230 / √2 ≈ 163 V','460 V'],[Um+' = '+Ue+' √2']),
+ tq('On considère une tension périodique '+u+'('+t+').','Comment est définie sa valeur efficace ?','La racine carrée de la moyenne de '+c2(u),['La moyenne de '+u,'La moyenne de |'+u+'|','La moitié de la valeur maximale'],['On élève au carré, on prend la moyenne sur une période, puis la racine']),
+ eq('On considère la fonction cos<sup>2</sup>('+wt+').','Valeur moyenne sur une période',demi,['0','1',FR('1','√2')],['cos<sup>2</sup> '+it('a')+' = '+FR('1 + cos 2'+it('a'),'2')+', et la moyenne du cosinus est nulle']),
+ eq('On considère la fonction '+cosw()+'.','Valeur moyenne sur une période','0',[demi,'1',FR('1','√2')],['Sur une période, le cosinus est autant positif que négatif']),
+ tq('On mesure une tension sinusoïdale avec un voltmètre en mode alternatif (AC).','Qu’affiche-t-il ?','La valeur efficace',['L’amplitude','La valeur moyenne','La tension crête à crête'],['C’est la valeur utile pour calculer une puissance']),
+ eq('Un dipôle, en convention récepteur, est soumis à '+u+'('+t+') et parcouru par '+i+'('+t+').','Puissance instantanée reçue',u+' '+i,[FR(u,i),Um+' '+Im,Ue+' '+Ie],['C’est la définition, valable à chaque instant']),
+ eq('Un dipôle est en régime sinusoïdal établi ; '+phi+' est le déphasage entre '+u+' et '+i+'.',Pm+' reçue',Ue+' '+Ie+' '+cphi,[Ue+' '+Ie,Um+' '+Im+' '+cphi,Ue+' '+Ie+' sin '+phi],['On calcule la moyenne de '+u+' '+i+' sur une période']),
+ eq('Un dipôle est en régime sinusoïdal établi ; '+phi+' est le déphasage entre '+u+' et '+i+'.',Pm+', avec les amplitudes',demi+' '+Um+' '+Im+' '+cphi,[Um+' '+Im+' '+cphi,FR('1','√2')+' '+Um+' '+Im+' '+cphi,demi+' '+Um+' '+Im],[Ue+' '+Ie+' = '+FR(Um,'√2')+' × '+FR(Im,'√2')+' = '+FR(Um+' '+Im,'2')]),
+ tq('La puissance moyenne s’écrit '+P+' = '+Ue+' '+Ie+' '+cphi+'.','Que représente '+phi+' ?','Le déphasage entre la tension et l’intensité du dipôle',['La phase à l’origine de la tension','Le déphasage entre le dipôle et le générateur','La phase à l’origine de l’intensité'],[phi+' est aussi l’argument de l’impédance du dipôle']),
+ tq('La puissance moyenne s’écrit '+P+' = '+Ue+' '+Ie+' '+cphi+'.','Comment s’appelle '+cphi+' ?','Le facteur de puissance',['Le facteur de qualité','Le rendement','Le déphasage'],['C’est le facteur, compris entre 0 et 1, qui réduit la puissance moyenne par rapport à '+Ue+' '+Ie]),
+ eq('On considère une résistance.','Facteur de puissance','1',['0',FR('1','2'),FR('1','√2')],[u+' et '+i+' sont en phase : '+phi+' = 0, donc '+cphi+' = 1']),
+ eq('On considère une bobine idéale en régime sinusoïdal.',Pm+' reçue','0',[Ue+' '+Ie,demi+' '+L+' '+c2(Ie),Lw+' '+c2(Ie)],[u+' et '+i+' sont en quadrature : '+cphi+' = 0']),
+ eq('On considère un condensateur en régime sinusoïdal.',Pm+' reçue','0',[Ue+' '+Ie,demi+' '+C+' '+c2(Ue),Cw+' '+c2(Ue)],[u+' et '+i+' sont en quadrature : '+cphi+' = 0']),
+ eq('Une résistance '+R+' est parcourue par une intensité de valeur efficace '+Ie+'.',Pm+' reçue',R+' '+c2(Ie),[R+' '+Ie,demi+' '+R+' '+c2(Ie),FR(c2(Ie),R)],[Ue+' = '+R+' '+Ie+' et '+cphi+' = 1']),
+ eq('Une résistance '+R+' est soumise à une tension de valeur efficace '+Ue+'.',Pm+' reçue',FR(c2(Ue),R),[R+' '+c2(Ue),FR(Ue,R),FR(c2(Ue),'2'+R)],[Ie+' = '+FR(Ue,R)+' et '+cphi+' = 1']),
+ eq('Un dipôle a pour impédance '+Zc+' = '+R+' + j'+X+'.','Facteur de puissance',FR(R,'|'+Zc+'|'),[FR(X,'|'+Zc+'|'),FR('|'+Zc+'|',R),FR(X,R)],[phi+' est l’argument de '+Zc+' : son cosinus est la partie réelle divisée par le module']),
+ eq('Un dipôle d’impédance '+Zc+' = '+R+' + j'+X+' est parcouru par une intensité de valeur efficace '+Ie+'.',Pm+' reçue',R+' '+c2(Ie),['|'+Zc+'| '+c2(Ie),X+' '+c2(Ie),'('+R+' + '+X+') '+c2(Ie)],[Ue+' = |'+Zc+'| '+Ie+' et '+cphi+' = '+FR(R,'|'+Zc+'|')]),
+ tq('Une résistance et une bobine idéale sont en série, en régime sinusoïdal.','Quel composant reçoit la puissance moyenne ?','La résistance seule',['La bobine seule','Les deux, à parts égales','Aucun des deux'],['La bobine idéale reçoit une puissance moyenne nulle']),
+ tq('On considère le facteur de puissance d’un dipôle passif.','Entre quelles valeurs est-il compris ?','Entre 0 et 1',['Entre −1 et 1','Entre 0 et '+FR(pi,'2'),'Entre 1 et l’infini'],[phi+' est compris entre −'+FR(pi,'2')+' et +'+FR(pi,'2')]),
+ eq('Un récepteur est soumis à 230 V efficaces, parcouru par 2 A efficaces, avec un facteur de puissance de 0,5.',Pm+' reçue','230 W',['460 W','115 W','920 W'],['230 × 2 × 0,5']),
+ tq('On cherche à quelle condition le facteur de puissance vaut 1.','Laquelle est correcte ?','La tension et l’intensité sont en phase',['La tension et l’intensité sont en quadrature','La tension et l’intensité sont en opposition de phase','La tension et l’intensité ont la même amplitude'],[cphi+' = 1 pour '+phi+' = 0']),
+ tq('On considère la puissance moyenne reçue par un dipôle.','Quelle est son unité ?','Le watt',['Le joule','Le volt','Le watt par seconde'],['Une puissance est une énergie par unité de temps']),
+ tq('Une installation reçoit une puissance moyenne fixée, sous une tension efficace fixée. Son facteur de puissance diminue.','Que devient l’intensité efficace ?','Elle augmente',['Elle diminue','Elle ne change pas','Elle s’annule'],[Ie+' = '+FR(P,Ue+' '+cphi)]),
+ eq('On considère un signal créneau qui vaut alternativement +'+Um+' et −'+Um+'.','Valeur efficace',Um,[FR(Um,'√2'),'0',FR(Um,'2')],['Le carré du signal vaut '+c2(Um)+' à tout instant : sa moyenne est '+c2(Um)])
+];
+
+/* =====================================================================
+   ACTIVITÉ 3 — RÉSONANCE DU RLC SÉRIE
+   ===================================================================== */
+/* courbe de résonance : amplitude en fonction de la fréquence. o = {f:[min,max], xt:[graduations], yM, yt, yl, c:[{f0,Q,max,cls,nom,p}], h:[niveaux], v:[fréquences]} */
+const Gr=(f0v,Qv,mx)=>fr=>mx/Math.sqrt(1+Qv*Qv*Math.pow(fr/f0v-f0v/fr,2));
+function reso(o){
+  const x0=46,W=228,yT=18,H=150,Xp=v=>x0+(v-o.f[0])/(o.f[1]-o.f[0])*W,Yp=v=>yT+(o.yM-v)/o.yM*H; let s='';
+  o.xt.forEach(v=>{ s+='<path stroke="#d0d7e0" stroke-width="1" d="M'+Xp(v).toFixed(1)+' '+yT+' V'+(yT+H)+'"/>'+(o.sansX?'':'<text class="txt" style="font-size:12px" x="'+Xp(v).toFixed(1)+'" y="'+(yT+H+15)+'" text-anchor="middle">'+v+'</text>'); });
+  for(let v=0;v<=o.yM+1e-9;v+=o.yt) s+='<path stroke="#d0d7e0" stroke-width="1" d="M'+x0+' '+Yp(v).toFixed(1)+' H'+(x0+W)+'"/>'+(o.sansY?'':'<text class="txt" style="font-size:12px" x="'+(x0-6)+'" y="'+(Yp(v)+4).toFixed(1)+'" text-anchor="end">'+String(Math.round(v*10)/10).replace('.',',')+'</text>');
+  s+=seg(x0,yT-6,x0,yT+H,'',1.6)+tete(x0,yT-12,0,-1,'',5)+seg(x0,yT+H,x0+W+10,yT+H,'',1.6)+tete(x0+W+16,yT+H,1,0,'',5);
+  s+='<text class="txt" style="font-size:13px" x="'+(x0+W+16)+'" y="'+(yT+H+32)+'" text-anchor="end"><tspan font-style="italic">f</tspan> (Hz)</text><text class="txt" style="font-size:13px" x="'+(x0+8)+'" y="'+(yT-4)+'">'+o.yl+'</text>';
+  (o.h||[]).forEach(v=>{ s+='<path stroke="#1f6fd1" stroke-width="1.3" stroke-dasharray="5 4" d="M'+x0+' '+Yp(v).toFixed(1)+' H'+(x0+W)+'"/>'; });
+  (o.v||[]).forEach(v=>{ s+='<path stroke="#1f6fd1" stroke-width="1.3" stroke-dasharray="5 4" d="M'+Xp(v).toFixed(1)+' '+yT+' V'+(yT+H)+'"/>'; });
+  o.c.forEach(c=>{ const g=Gr(c.f0,c.Q,c.max); let dd=''; for(let k=0;k<=400;k++){ const fr=o.f[0]+(o.f[1]-o.f[0])*k/400, y=fr<=0?0:g(fr); dd+=(k?' L':'M')+Xp(fr).toFixed(1)+' '+Yp(y).toFixed(1); }
+    const cls=c.cls===undefined?'ask':c.cls; s+='<path class="fil '+cls+'" style="fill:none" stroke-width="2.4" d="'+dd+'"/>'+(c.nom? etiq(c.nom,Xp(c.p[0]),Yp(c.p[1])+5,'middle',cls):''); });
+  return svgM(300,o.sansX?186:208,s);
+}
+const URm=sb('U','Rm'), Df='Δ'+f, Dw='Δ'+w, Imax=sb('I','max');
+const rA=reso({f:[0,2000],xt:[0,500,1000,1500,2000],yM:5,yt:1,yl:'amplitude (V)',c:[{f0:1000,Q:5,max:4}]});
+const rB=reso({f:[800,1200],xt:[800,900,1000,1100,1200],yM:5,yt:1,yl:'amplitude (V)',c:[{f0:1000,Q:10,max:4}],h:[2.83],v:[950,1050]});
+const rC=reso({f:[400,600],xt:[400,450,500,550,600],yM:2.5,yt:0.5,yl:'amplitude (V)',c:[{f0:500,Q:10,max:2}],h:[1.41],v:[475,525]});
+const rD=reso({f:[0,2000],xt:[0,500,1000,1500,2000],yM:5,yt:1,yl:'intensité (mA)',c:[{f0:1000,Q:8,max:4.5,cls:'ask',nom:'a',p:[1130,4.4]},{f0:1000,Q:4,max:2.25,cls:'aux',nom:'b',p:[1260,2.2]},{f0:1000,Q:2,max:1.12,cls:'',nom:'c',p:[1600,1.1]}]});
+const pic=(Qv)=>v=>v<=0.001?0:0.95/Math.sqrt(1+Qv*Qv*Math.pow(v/0.45-0.45/v,2));
+
+/* ---------- niveau 1 : amplitude de la tension aux bornes de R ---------- */
+const sRLC='Un générateur de tension '+e+'('+t+'), d’amplitude '+Em+', alimente un circuit RLC série.';
+const C1=[
+ se(cRLC(),'On cherche l’impédance de l’association série.',Zc,ZRLC,[R+' + j('+Lw+' + '+FR('1',Cw)+')',R+' + '+jLw+' + '+jCw,FR(R,'1 + j('+XLC+')')],['En série, on ajoute '+R+', '+jLw+' et '+ZC+' = −'+FR('j',Cw)]),
+ eq('Un circuit RLC série a pour impédance '+Zc+' = '+ZRLC+'.','Module |'+Zc+'|',rac(c2(R)+' + ('+XLC+')<sup>2</sup>'),[R+' + '+XLC,rac(c2(R)+' − ('+XLC+')<sup>2</sup>'),rac(c2(R)+' + '+c2(L)+' '+c2(w)+' + '+FR('1',c2(C)+' '+c2(w)))],['Partie réelle '+R+', partie imaginaire '+XLC]),
+ eq(sRLC,'Amplitude de l’intensité '+Im,FR(Em,'|'+Zc+'|'),[Em+' |'+Zc+'|',FR(Em,R),FR('|'+Zc+'|',Em)],[Ic+' = '+FR(Ec,Zc)+', puis on prend le module']),
+ se(cRLC(uX('R')),'On cherche l’amplitude complexe de '+u+'.',Uc,FR(Ec+' '+R,ZRLC),[FR(Ec,ZRLC),FR(Ec+' '+R,R+' + j('+Lw+' + '+FR('1',Cw)+')'),FR(Ec+' ('+ZRLC+')',R)],['Pont diviseur : '+Uc+' = '+Ec+' '+FR(R,Zc)]),
+ se(cRLC(uX('R')),'On cherche l’amplitude de '+u+'.',Um,FR(R+' '+Em,rac(c2(R)+' + ('+XLC+')<sup>2</sup>')),[FR(Em,rac(c2(R)+' + ('+XLC+')<sup>2</sup>')),FR(R+' '+Em,R+' + '+XLC),R+' '+Em+' '+rac(c2(R)+' + ('+XLC+')<sup>2</sup>')],['On prend le module de '+Uc+' = '+Ec+' '+FR(R,Zc)]),
+ eq('Dans un circuit RLC série, on note '+URm+' l’amplitude de la tension aux bornes de '+R+' et '+Im+' celle de l’intensité.','Lien entre les deux',URm+' = '+R+' '+Im,[URm+' = '+FR(Im,R),URm+' = |'+Zc+'| '+Im,URm+' = '+R+' '+c2(Im)],['Loi d’Ohm pour la résistance']),
+ tq('Pour étudier la résonance en intensité, on observe la tension aux bornes de la résistance.','Pourquoi ?','Elle est proportionnelle à l’intensité',['Elle est égale à la tension du générateur','Elle ne dépend pas de la fréquence','Elle est en quadrature avec l’intensité'],['Un oscilloscope mesure des tensions : '+sb('u','R')+' = '+R+' '+i+' donne l’image de l’intensité']),
+ tq('On écrit l’amplitude sous forme réduite : '+URm+' = '+FR(Em,rac('1 + '+c2(Q)+' ('+x+' − 1/'+x+')<sup>2</sup>'))+'.','Que vaut '+x+' ?',FR(w,w0),[FR(w0,w),w+' '+w0,w+' − '+w0],[x+' est la pulsation réduite : elle vaut 1 quand '+w+' = '+w0]),
+ eq('On considère un circuit RLC série.','Pulsation propre '+w0,FR('1',rac(L+' '+C)),[rac(L+' '+C),FR('1',L+' '+C),FR(R,L)],['C’est la pulsation pour laquelle '+Lw+' = '+FR('1',Cw)]),
+ eq('On considère un circuit RLC série.','Facteur de qualité '+Q,FR('1',R)+' '+rac(FR(L,C)),[R+' '+rac(FR(C,L)),FR('1',R)+' '+rac(FR(C,L)),FR('1',R)+' '+rac(L+' '+C)],[Q+' = '+FR(L+' '+w0,R)+' avec '+w0+' = '+FR('1',rac(L+' '+C))]),
+ tq('Dans un circuit RLC série, on augmente la résistance.','Que devient le facteur de qualité ?','Il diminue',['Il augmente','Il ne change pas','Il double'],[Q+' = '+FR('1',R)+' '+rac(FR(L,C))+' est inversement proportionnel à '+R]),
+ eq('Dans un circuit RLC série, on cherche la pulsation pour laquelle '+Lw+' = '+FR('1',Cw)+'.','Cette pulsation',w0+' = '+FR('1',rac(L+' '+C)),[FR('1',L+' '+C),rac(L+' '+C),FR(R,L)],[L+' '+C+' '+c2(w)+' = 1']),
+ tq('Un circuit RLC série est alimenté à une pulsation '+w+' &lt; '+w0+'.','Comment se comporte-t-il ?','Il est capacitif',['Il est inductif','Il est purement résistif','Il ne laisse passer aucun courant'],['Pour '+w+' &lt; '+w0+', '+FR('1',Cw)+' &gt; '+Lw+' : la partie imaginaire de '+Zc+' est négative']),
+ tq('Un circuit RLC série est alimenté à une pulsation '+w+' &gt; '+w0+'.','Comment se comporte-t-il ?','Il est inductif',['Il est capacitif','Il est purement résistif','Il ne laisse passer aucun courant'],['Pour '+w+' &gt; '+w0+', '+Lw+' &gt; '+FR('1',Cw)+' : la partie imaginaire de '+Zc+' est positive']),
+ eq('Un circuit RLC série est alimenté en très basse fréquence.','Déphasage de '+i+' par rapport à '+e,'+'+FR(pi,'2'),['−'+FR(pi,'2'),'0',pi],['Le circuit est capacitif : l’intensité est en avance sur la tension']),
+ eq('Un circuit RLC série est alimenté en très haute fréquence.','Déphasage de '+i+' par rapport à '+e,'−'+FR(pi,'2'),['+'+FR(pi,'2'),'0',pi],['Le circuit est inductif : l’intensité est en retard sur la tension']),
+ se(cRLC_C(uX('C')),'On cherche l’amplitude complexe de '+u+'.',Uc,FR(Ec,'1 − '+L+' '+C+' '+c2(w)+' + j'+RCw),[FR(Ec,'1 + '+L+' '+C+' '+c2(w)+' + j'+RCw),FR(Ec,'1 + j'+RCw),FR(Ec+' j'+RCw,'1 − '+L+' '+C+' '+c2(w)+' + j'+RCw)],['Pont diviseur : '+Uc+' = '+Ec+' '+FR(ZC,R+' + '+jLw+' + '+ZC)+'.','On multiplie en haut et en bas par '+jCw])
+];
+
+/* ---------- niveau 2 : la résonance ---------- */
+const aRes='à la résonance ('+w+' = '+w0+')';
+const C2=[
+ tq('On dit qu’un circuit RLC série est à la résonance en intensité.','Qu’est-ce que cela signifie ?','L’amplitude de l’intensité est maximale',['L’amplitude de l’intensité est nulle','L’intensité est en quadrature avec la tension du générateur','Le circuit oscille sans générateur'],['On fait varier la fréquence : l’amplitude de l’intensité passe par un maximum']),
+ eq('On cherche la pulsation de résonance en intensité d’un circuit RLC série.','Cette pulsation',FR('1',rac(L+' '+C)),[FR('1',R+' '+C),FR(R,L),FR('1',L+' '+C)],['|'+Zc+'| est minimal quand '+Lw+' = '+FR('1',Cw)+', quelle que soit '+R]),
+ eq('On considère un circuit RLC série.','Fréquence de résonance '+f0,FR('1','2'+pi+' '+rac(L+' '+C)),[FR('1',rac(L+' '+C)),FR('2'+pi,rac(L+' '+C)),'2'+pi+' '+rac(L+' '+C)],[f0+' = '+FR(w0,'2'+pi)]),
+ eq('Un circuit RLC série est '+aRes+'.','Impédance '+Zc,R,['0','Infinie',R+' + 2'+jLw],[Lw+' = '+FR('1',Cw)+' : la partie imaginaire s’annule']),
+ eq(sRLC+' On se place '+aRes+'.','Amplitude de l’intensité',FR(Em,R),[FR(Em,'2'+R),FR(Em,L+' '+w0),'Infinie'],['L’impédance se réduit à '+R]),
+ se(cRLC(uX('R')),'On se place '+aRes+'.',amp,Em,[FR(Em,'2'),FR(Em,'√2'),Q+' '+Em],['Les tensions aux bornes de '+L+' et de '+C+' se compensent : '+Uc+' = '+Ec]),
+ eq('Un circuit RLC série est '+aRes+'.','Déphasage entre '+i+' et '+e,'0',['+'+FR(pi,'2'),'−'+FR(pi,'2'),pi],['L’impédance est réelle : son argument est nul']),
+ tq('On considère la résonance en intensité d’un circuit RLC série.','Existe-t-elle pour toute valeur du facteur de qualité ?','Oui, toujours',['Non, seulement si '+Q+' &gt; '+FR('1','2'),'Non, seulement si '+Q+' &gt; '+FR('1','√2'),'Non, seulement si '+Q+' &lt; '+FR('1','2')],['|'+Zc+'| est toujours minimal en '+w0+', quelle que soit '+R]),
+ eq('Un circuit RLC série est '+aRes+'.','Somme des impédances de '+L+' et de '+C,'0',['2'+jLw,R,'Infinie'],['j'+L+' '+w0+' − '+FR('j',C+' '+w0)+' = 0']),
+ tq('Dans un circuit RLC série, on double l’inductance '+L+'.','Que devient la pulsation de résonance ?','Elle est divisée par √2',['Elle est divisée par 2','Elle est multipliée par √2','Elle ne change pas'],[w0+' = '+FR('1',rac(L+' '+C))]),
+ tq('Dans un circuit RLC série, on multiplie la capacité '+C+' par 4.','Que devient la fréquence de résonance ?','Elle est divisée par 2',['Elle est divisée par 4','Elle double','Elle ne change pas'],[f0+' = '+FR('1','2'+pi+' '+rac(L+' '+C))+' et √4 = 2']),
+ tq('Dans un circuit RLC série, on double la résistance '+R+'.','Que devient la pulsation de résonance ?','Elle ne change pas',['Elle double','Elle est divisée par 2','Elle est divisée par √2'],[w0+' = '+FR('1',rac(L+' '+C))+' ne dépend pas de '+R]),
+ tq('Dans un circuit RLC série, on double la résistance '+R+'.','Que devient l’amplitude de l’intensité à la résonance ?','Elle est divisée par 2',['Elle double','Elle ne change pas','Elle est divisée par 4'],[Imax+' = '+FR(Em,R)]),
+ tq('Dans un circuit RLC série idéal, on double la résistance '+R+'.','Que devient le maximum de l’amplitude aux bornes de '+R+' ?','Il ne change pas : il vaut '+Em,['Il double','Il est divisé par 2','Il est divisé par √2'],[R+' '+Imax+' = '+R+' × '+FR(Em,R)+' = '+Em]),
+ eq('Dans un circuit RLC série, la bobine a une résistance interne '+r+'. On se place '+aRes+'.','Amplitude aux bornes de '+R,Em+' '+FR(R,R+' + '+r),[Em,Em+' '+FR(r,R+' + '+r),Em+' '+FR(R,r)],['L’impédance du circuit se réduit à '+R+' + '+r+' : pont diviseur entre '+R+' et '+r]),
+ tq('On cherche la résonance en intensité à l’oscilloscope, en observant '+e+' et la tension aux bornes de '+R+'.','Comment la repérer ?','Les deux tensions sont en phase',['Les deux tensions sont en quadrature','Les deux tensions sont en opposition de phase','La tension aux bornes de '+R+' s’annule'],['À la résonance, le déphasage entre '+i+' et '+e+' est nul, et '+sb('u','R')+' = '+R+' '+i]),
+ eq(sRLC+' On se place '+aRes+'.','Puissance moyenne reçue par le circuit',FR(c2(Ee),R),['0',FR(c2(Ee),'2'+R),R+' '+c2(Ee)],['Elle est maximale : l’impédance se réduit à '+R+' et le facteur de puissance vaut 1']),
+ tq('Un circuit RLC série est '+aRes+'.','Que peut-on dire des amplitudes aux bornes de '+L+' et de '+C+' ?','Elles sont égales',['Elles sont nulles','Celle de '+L+' est la plus grande','Celle de '+C+' est la plus grande'],[L+' '+w0+' = '+FR('1',C+' '+w0)+' et les deux dipôles sont parcourus par la même intensité']),
+ se(cRLC_C(uX('C')),'On se place '+aRes+'.',amp,Q+' '+Em,[Em,FR(Em,Q),'0'],[Um+' = '+FR(Imax,C+' '+w0)+' = '+FR(Em,R+' '+C+' '+w0)+', et '+Q+' = '+FR('1',R+' '+C+' '+w0)])
+];
+
+/* ---------- niveau 3 : largeur du pic et facteur de qualité ---------- */
+const C3=[
+ tq('On définit la bande passante d’un circuit RLC série autour de la résonance.','Quelles pulsations contient-elle ?','Celles pour lesquelles '+Im+' ≥ '+FR(Imax,'√2'),['Celles pour lesquelles '+Im+' ≥ '+FR(Imax,'2'),'Celles pour lesquelles '+Im+' = '+Imax,'Celles pour lesquelles '+Im+' ≤ '+FR(Imax,'√2')],['Le critère est une amplitude au moins égale au maximum divisé par √2']),
+ eq('Un circuit RLC série a pour pulsation propre '+w0+' et pour facteur de qualité '+Q+'.','Largeur de la bande passante '+Dw,FR(w0,Q),[Q+' '+w0,FR(Q,w0),FR(w0,'2'+Q)],['Plus '+Q+' est grand, plus le pic est étroit']),
+ eq('Sur une courbe de résonance, on a mesuré '+f0+' et la largeur '+Df+' du pic.','Facteur de qualité '+Q,FR(f0,Df),[FR(Df,f0),f0+' '+Df,f0+' − '+Df],[Df+' = '+FR(f0,Q)]),
+ eq('Une courbe de résonance donne '+f0+' = 1000 Hz et '+Df+' = 100 Hz.','Facteur de qualité '+Q,'10',['0,1','900','100'],[Q+' = '+FR(f0,Df)+' = '+FR('1000','100')]),
+ eq('Un circuit a pour fréquence de résonance 2 kHz et pour facteur de qualité 20.','Largeur du pic '+Df,'100 Hz',['40 kHz','10 Hz','1 kHz'],[Df+' = '+FR(f0,Q)+' = '+FR('2000','20')]),
+ sq(rA,'On a tracé l’amplitude de la tension aux bornes de '+R+' en fonction de la fréquence.','Où lit-on la fréquence de résonance ?','À l’abscisse du maximum',['À l’ordonnée du maximum','À l’abscisse où l’amplitude s’annule','À la moitié de l’axe des fréquences'],['La résonance correspond au maximum de l’amplitude : ici '+f0+' = 1000 Hz']),
+ sq(rA,'On veut mesurer la largeur '+Df+' du pic de résonance.','À quelle hauteur faut-il la lire ?','Au maximum divisé par √2',['À la moitié du maximum','Au maximum','Au quart du maximum'],['C’est la définition de la bande passante']),
+ se(rA,'On veut mesurer la largeur '+Df+' du pic.','Hauteur de lecture','2,8 V',['2,0 V','4,0 V','1,4 V'],['Le maximum vaut 4,0 V.','4,0 / √2 = 2,8 V']),
+ se(rB,'La droite horizontale en pointillés est tracée au maximum divisé par √2.','Largeur du pic '+Df,'100 Hz',['50 Hz','1000 Hz','200 Hz'],['La droite coupe la courbe à 950 Hz et à 1050 Hz']),
+ se(rC,'La droite horizontale en pointillés est tracée au maximum divisé par √2.','Facteur de qualité '+Q,'10',['20','5','50'],[f0+' = 500 Hz et '+Df+' = 525 − 475 = 50 Hz.',Q+' = '+FR('500','50')]),
+ tq('Un circuit RLC série a un grand facteur de qualité.','Comment est son pic de résonance ?','Étroit',['Large','Absent','Décalé vers les basses fréquences'],[Dw+' = '+FR(w0,Q)+' est petit']),
+ tq('Dans un circuit RLC série, on augmente la résistance.','Que devient le pic de résonance en intensité ?','Il s’élargit, à la même fréquence',['Il se rétrécit, à la même fréquence','Il se décale vers les hautes fréquences','Il ne change pas'],[Q+' diminue, donc '+Dw+' = '+FR(w0,Q)+' augmente ; '+w0+' ne dépend pas de '+R]),
+ QC(null,'On trace l’amplitude aux bornes de '+R+' en fonction de la fréquence, pour '+Q+' = 10.','Quelle courbe convient ?',mc(pic(10),{pos:1,xl:'f'}),[mc(pic(1),{pos:1,xl:'f'}),mc(v=>0.95/Math.sqrt(1+Math.pow(v/0.25,2)),{pos:1,xl:'f'}),mc(v=>0.95*(v/0.25)/Math.sqrt(1+Math.pow(v/0.25,2)),{pos:1,xl:'f'})],['Nulle en très basse et en très haute fréquence, avec un pic étroit car '+Q+' est grand']),
+ sq(rD,'Trois circuits RLC série ont la même bobine, le même condensateur et le même générateur ; seule la résistance change.','Quelle courbe correspond à la plus grande résistance ?','La courbe c',['La courbe a','La courbe b','On ne peut pas savoir'],[Imax+' = '+FR(Em,R)+' : le maximum le plus bas.',Q+' est le plus petit : le pic le plus large']),
+ eq('On considère un circuit RLC série.','Largeur '+Dw+' en fonction de '+R+' et '+L,FR(R,L),[FR(L,R),R+' '+L,FR('1',R+' '+L)],[Dw+' = '+FR(w0,Q)+' et '+Q+' = '+FR(L+' '+w0,R)]),
+ tq('Dans un circuit RLC série, on augmente l’inductance '+L+' sans changer '+R+' ni '+C+'.','Que devient la largeur '+Dw+' du pic ?','Elle diminue',['Elle augmente','Elle ne change pas','Elle double'],[Dw+' = '+FR(R,L)]),
+ tq('À une certaine fréquence, l’amplitude de l’intensité vaut '+FR(Imax,'√2')+'.','Que vaut la puissance moyenne reçue par la résistance ?','La moitié de sa valeur maximale',['Sa valeur maximale','Le quart de sa valeur maximale','Sa valeur maximale divisée par √2'],['La puissance est proportionnelle au carré de l’intensité : (1/√2)<sup>2</sup> = '+demi]),
+ QC(null,'On trace l’amplitude de la tension aux bornes de '+R+' en fonction de la fréquence.','Quelle allure convient ?',mc(pic(3),{pos:1,xl:'f'}),[mc(v=>0.95/Math.sqrt(1+Math.pow(v/0.25,2)),{pos:1,xl:'f'}),mc(v=>0.95*(v/0.25)/Math.sqrt(1+Math.pow(v/0.25,2)),{pos:1,xl:'f'}),mc(v=>0.6,{pos:1,xl:'f'})],['Nulle en basse fréquence (condensateur), maximale en '+f0+', nulle en haute fréquence (bobine)']),
+ tq('On considère le facteur de qualité d’un circuit RLC série.','Quelle est sa dimension ?','Il est sans dimension',['C’est une fréquence','C’est une résistance','C’est un temps'],[Q+' = '+FR(f0,Df)+' est un rapport de deux fréquences'])
+];
+
+const fin=N=>{ N.forEach(nv=>nv.c.forEach(q=>{ q.o.pr=q.o.pr.map(s=>s.replace(/\.$/,'')); })); return N; };
+return {
+ sig:fin([{nom:'Lire un signal', c:A1},{nom:'Déphasage', c:A2},{nom:'Du signal à l’amplitude complexe, et retour', c:A3}]),
+ imp:fin([{nom:'Résistance, bobine, condensateur', c:B1},{nom:'Associations', c:B2},{nom:'Basse et haute fréquence', c:B3},{nom:'Lois de Kirchhoff en complexe', c:B4},{nom:'Valeurs efficaces, puissance moyenne et facteur de puissance', c:B5}]),
+ res:fin([{nom:'Amplitude de la tension aux bornes de R', c:C1},{nom:'La résonance', c:C2},{nom:'Largeur du pic et facteur de qualité', c:C3}])
+};
+})();
+
 const COMPETENCES=[
  {id:'C1', code:'C1', titre:'Structure de la matière',
   exos:[
@@ -3353,6 +3738,12 @@ const COMPETENCES=[
    {id:'ci', titre:'Conditions initiales', desc:'Valeur d’une grandeur juste après la manœuvre de K, à <i>t</i> = 0<sup>+</sup>.', niveaux:NIVEAUX},
    {id:'rp', titre:'Régime permanent', desc:'Valeur d’une grandeur en régime permanent, avant la manœuvre de K ou quand <i>t</i> → ∞.', niveaux:NIVEAUX},
    {id:'ed', titre:'Équations différentielles', desc:'Constante de temps, régime, forme de la solution, constantes, valeurs initiale et finale, allure des courbes.', niveaux:EDIFF2}
+  ]},
+ {id:'EL3', code:'EL3', titre:'Régime sinusoïdal établi',
+  exos:[
+   {id:'sig', titre:'Signal sinusoïdal et amplitude complexe', desc:'Amplitude, période, déphasage, passage du signal réel à l’amplitude complexe.', niveaux:EL3.sig},
+   {id:'imp', titre:'Impédances', desc:'Impédances de R, L, C, associations, basse et haute fréquence, lois de Kirchhoff, puissance moyenne.', niveaux:EL3.imp},
+   {id:'res', titre:'Résonance du RLC série', desc:'Amplitude aux bornes de R, résonance en intensité, largeur du pic et facteur de qualité.', niveaux:EL3.res}
   ]}
 ];
 
@@ -3415,6 +3806,25 @@ const COMPETENCES=[
       o.aff=BX(h); o.enonce='';
     }); })));
 })();
+
+/* =====================================================================
+   Racines carrées (demande de Thomas, 02/12) : « √(…) » et « √2 » écrits dans les modules deviennent un vrai radical
+   avec une barre au-dessus du contenu (classe CSS .rac). RACS(h) transforme une chaîne HTML ; appliqué à toutes les questions.
+   ===================================================================== */
+const RACS=h=>{ if(typeof h!=='string'||h.indexOf('√')<0||/<svg/.test(h)) return h;
+  let out='', i=0;
+  while(i<h.length){ const c=h[i];
+    if(c!=='√'){ out+=c; i++; continue; }
+    if(h[i+1]==='('){ let n=1, k=i+2; while(k<h.length&&n>0){ if(h[k]==='(') n++; else if(h[k]===')') n--; k++; }
+      if(n===0){ out+='<span class="rac"><span>'+RACS(h.slice(i+2,k-1))+'</span></span>'; i=k; continue; } }
+    const m=/^(\d+(?:,\d+)?|<i>[^<]*<\/i>(?:<sub>[^<]*<\/sub>)?|[A-Za-zα-ω])/.exec(h.slice(i+1));
+    if(m){ out+='<span class="rac"><span>'+m[1]+'</span></span>'; i+=1+m[1].length; continue; }
+    out+=c; i++; }
+  return out; };
+COMPETENCES.forEach(c=>c.exos.forEach(ex=>ex.niveaux.forEach(nv=>{ if(!nv.c) return;
+  nv.c.forEach(q=>{ const o=q.o; if(!o||q.t!=='qcm') return;
+    ['aff','enonce','q','ok','fin','sol'].forEach(k=>{ if(typeof o[k]==='string') o[k]=RACS(o[k]); });
+    if(Array.isArray(o.faux)) o.faux=o.faux.map(RACS); if(Array.isArray(o.pr)) o.pr=o.pr.map(RACS); }); })));
 /* =====================================================================
    6 bis. COMPTES ÉLÈVES (Firebase) — inactif tant que FIREBASE.apiKey est vide
    Authentification e-mail / mot de passe et sauvegarde de la progression,
@@ -4095,8 +4505,8 @@ function ecranAvent(){
 function ecranCase(j){
   const A=AVENT[j]; if(!A) return; avCase=j;
   $('avTitre').textContent=avEmo(A)+' '+j+(j===1?'er':'')+' décembre'; $('avChapitre').textContent=A.theme+' · '+avChap(A);
-  $('avSchema').innerHTML=A.schema?A.schema():''; $('avEnonce').innerHTML=A.enonce; $('avQ').innerHTML=A.q.map(t=>'<li>'+t+'</li>').join('');
-  $('avCorL').innerHTML=(AVCOR[j-1]||[]).map(t=>'<li>'+t+'</li>').join('');
+  $('avSchema').innerHTML=A.schema?A.schema():''; $('avEnonce').innerHTML=RACS(A.enonce); $('avQ').innerHTML=A.q.map(t=>'<li>'+RACS(t)+'</li>').join('');
+  $('avCorL').innerHTML=(AVCOR[j-1]||[]).map(t=>'<li>'+RACS(t)+'</li>').join('');
   $('avUnite').innerHTML=A.unite||''; $('avI').value=''; avMaj(''); montre('aventC');
   clearInterval(avHorloge); avHorloge=setInterval(()=>{ if(!$('aventC').classList.contains('actif')){ clearInterval(avHorloge); return; } avMaj(null); },1000);
 }
