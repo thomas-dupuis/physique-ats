@@ -337,7 +337,10 @@
   .avc:disabled{background:#f1f3f6;border-color:#b9c3d1;box-shadow:none;color:#8d98a8}
   .avq{font-family:var(--math);font-size:1.08rem;line-height:1.4;margin:14px 0 16px;padding-left:1.4em} .avq li{margin-bottom:10px}
   .avf{display:flex;align-items:center} .avf .avu{font-family:var(--math);font-size:1.2rem}
-  .avgagn:empty{display:none} .avgagn p{margin:0 0 8px;font-size:.92rem;line-height:1.35} .avgagn .avp{color:var(--gris)}
+  .avgagn:empty{display:none} .avgagn p{margin:0 0 8px;font-size:.92rem;line-height:1.35}
+  .avgagn{padding:10px 12px} .avj{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px;font-size:1rem} .avj:first-child{margin-top:0} .avj small{font-weight:700;color:var(--gris);font-size:.8rem;white-space:nowrap}
+  .avt{overflow-x:auto;margin:0} .avt table{border-collapse:collapse;font-size:.82rem;min-width:100%} .avt th,.avt td{border:1.5px solid var(--encre);padding:5px 7px;text-align:left;white-space:nowrap} .avt th{background:var(--encre);color:#fff;font-size:.74rem}
+  .avt td:nth-child(3),.avt td:nth-child(4){text-align:center} .avt tr.g td{background:var(--vert-c)} .avt tr.p td{background:var(--rouge-c)} .avt tr.c td{background:#fff6cf} .avt tr.r td{color:var(--gris)} .avt tr.r td:nth-child(2){font-weight:400} .avt td:nth-child(2){font-weight:800}
   .avdep p{margin:0 0 12px;line-height:1.4}
   .avchrono{margin:0 0 10px;font-weight:800;font-size:1.05rem;background:var(--jaune);border:2px solid var(--encre);border-radius:6px;padding:6px 10px;text-align:center;position:sticky;top:6px;z-index:5}
   .avchrono.urgent{background:var(--rouge);color:#fff}
@@ -419,7 +422,7 @@
     <p class="note" id="avInfo"></p>
     <div class="avgrille" id="avGrille"></div>
     <p class="note">Chaque code trouvé fait gagner un Schoko-Bons.</p>
-    <button class="gros second" id="avGagnB" type="button" style="display:none">Voir les gagnants</button>
+    <button class="gros second" id="avGagnB" type="button" style="display:none">Voir les résultats des élèves</button>
     <div class="bloc avgagn" id="avGagn"></div>
   </section>
 
@@ -3563,7 +3566,7 @@ const ptsTxt=n=>n+' point'+(n>1?'s':'');
    Acquis = bits de prog.bdg0 (badges 0 à 29) et prog.bdg1 (30 à 59), fusion par OU. Les numéros ne doivent jamais changer.
    Compteurs associés dans prog : <exercice>_e<niveau> (échecs sur ce niveau), str / strM (séries réussies d'affilée, record),
    jr / jn / jM (dernier jour joué, jours d'affilée, record). */
-const FAM={prog:'Progression',cour:'Couronnes',sf:'Sans faute',pers:'Persévérance',pts:'Points',q:'Questions',reg:'Régularité'};
+const FAM={prog:'Progression',cour:'Couronnes',sf:'Sans faute',pers:'Persévérance',pts:'Points',q:'Questions',reg:'Régularité',noel:'Calendrier de l’Avent'};
 const BADGES=(()=>{
   const L=[
    [0,'prog','Premier pas','Valider 1 niveau',e=>e.niv>=1],[1,'prog','Lancé','Valider 10 niveaux',e=>e.niv>=10],[2,'prog','En route','Valider 25 niveaux',e=>e.niv>=25],[3,'prog','Marathonien','Valider 50 niveaux',e=>e.niv>=50],
@@ -3579,12 +3582,13 @@ const BADGES=(()=>{
    [28,'pers','Tenace','Valider un niveau après 5 échecs sur ce niveau',null],
    [30,'pts','100 points','Atteindre 100 points',e=>e.pts>=100],[31,'pts','500 points','Atteindre 500 points',e=>e.pts>=500],[32,'pts','1000 points','Atteindre 1000 points',e=>e.pts>=1000],[33,'pts','2000 points','Atteindre 2000 points',e=>e.pts>=2000],
    [34,'q','100 questions','Réussir 100 questions différentes',e=>e.q>=100],[35,'q','500 questions','Réussir 500 questions différentes',e=>e.q>=500],[36,'q','1000 questions','Réussir 1000 questions différentes',e=>e.q>=1000],
-   [37,'reg','3 jours de suite','Jouer 3 jours d’affilée',e=>e.jM>=3],[38,'reg','7 jours de suite','Jouer 7 jours d’affilée',e=>e.jM>=7]
+   [37,'reg','3 jours de suite','Jouer 3 jours d’affilée',e=>e.jM>=3],[38,'reg','7 jours de suite','Jouer 7 jours d’affilée',e=>e.jM>=7],
+   [39,'noel','Premier Schoko-Bons','Trouver le code d’une case du calendrier',e=>e.av>=1],[40,'noel','Lutin studieux','Trouver le code de 10 cases du calendrier',e=>e.av>=10],[41,'noel','Père Noël','Trouver le code de 20 cases du calendrier',e=>e.av>=20]
   ]).map(([i,f,n,d,t])=>({i,f,n,d,t}));
 });
 const EMO={0:'👣',1:'🚀',2:'🧭',3:'🏃',4:'✅',5:'📘',6:'🏆',7:'🧪',8:'⚙️',9:'🔥',10:'⚡',11:'💧',12:'🧲',13:'🌊',
   14:'👑',15:'💎',16:'🏰',17:'🦁',18:'🎖️',19:'🎯',20:'🌟',21:'✨',22:'💫',23:'☄️',24:'🩹',25:'🐂',26:'🛡️',27:'🗿',28:'💪',
-  30:'🥉',31:'🥈',32:'🥇',33:'💰',34:'❓',35:'🧠',36:'🎓',37:'📅',38:'🗓️'};
+  30:'🥉',31:'🥈',32:'🥇',33:'💰',34:'❓',35:'🧠',36:'🎓',37:'📅',38:'🗓️',39:'🍫',40:'🎄',41:'🎅'};
 const aBadge=i=>!!((prog['bdg'+(i<30?0:1)]||0)>>(i<30?i:i-30)&1);
 const donneBadge=i=>{ const k='bdg'+(i<30?0:1); prog[k]=(prog[k]||0)|(1<<(i<30?i:i-30)); };
 function etatBadges(){                                          // tout ce qui se déduit de la progression enregistrée
@@ -3596,6 +3600,7 @@ function etatBadges(){                                          // tout ce qui s
       for(let k=0;k<n;k++) e.q+=Math.min(bits(prog[cle+'_q'+k]||0),nbQ(c,x,k)); });
     if(tout) e.compV=true; });
   e.themes=th.map(t=>t.n>0&&t.v===t.n);
+  e.av=0; for(let j=1;j<=25;j++) if((prog['av'+j]||0)>=10) e.av++;                 // cases du calendrier de l'Avent gagnées
   return e;
 }
 let LISTE_B=null;
@@ -4062,7 +4067,7 @@ AVX(25,'TH1','Isotherme',null,
   'Un gaz parfait, initialement à la pression '+avN('P_1')+' = 1,0 bar et au volume '+avN('V_1')+' = 10 L, est comprimé de façon isotherme et réversible jusqu’au volume '+avN('V_2')+' = 5 L. Donnée : ln 2 = 0,69.',
   ['Écrire le travail élémentaire et exprimer la pression '+avI_('P')+' du gaz en fonction de '+avI_('V')+'.','Intégrer pour obtenir le travail '+avI_('W')+' en fonction de '+avN('P_1')+', '+avN('V_1')+' et '+avN('V_2')+'.','Calculer '+avI_('W')+' en joules, avec son signe : c’est le code.'],'J','51c519edc4689139');
 
-const AVENT_DUREE=15*60, AV_T0=2000000000;                        // prog.avt<j> = AV_T0 − heure de début (s) : la fusion par maximum garde le début le plus ancien
+const AVENT_DUREE=15*60, AV_T0=2000000000, AV_OFF=2000000000000;   // prog.avs<j>x<k> = AV_OFF + 1000 × k-ième réponse fausse saisie                        // prog.avt<j> = AV_T0 − heure de début (s) : la fusion par maximum garde le début le plus ancien
 const AV_EMO={C1:'🧪',M1:'📐',M2:'🍎',M3:'🎢',M4:'🪀',TH1:'🌡️',TH2:'🧊',EL1:'💡',EL2:'⚡'};   // un emoji par chapitre
 const avEmo=A=>AV_EMO[A.theme]||'🎁';
 const avChap=A=>{ const c=COMPETENCES.find(c=>c.code===A.theme); return c?c.titre:A.titre; };
@@ -4083,7 +4088,7 @@ function ecranAvent(){
   let h='';
   for(let j=1;j<=25;j++){ const e=avEtat(j), A=AVENT[j];
     h+='<button class="avc '+e+'" data-j="'+j+'"'+(A&&(e==='ouvert'||e==='gagne'||e==='perdu')?'':' disabled')+'><b>'+j+'</b><span class="ave">'+(A?avEmo(A):'')+'</span><small>'+(A?avChap(A):e==='vide'?'à venir':'')+'</small></button>'; }
-  $('avGrille').innerHTML=h; $('avInfo').textContent= (avTest()? 'Phase de test : toutes les cases sont ouvertes et le calendrier est caché aux élèves. ' : 'Une case par jour, à faire le jour même. ')+'Une fois le défi commencé : 15 minutes et '+AVENT_ESSAIS+' essais pour entrer le code.';
+  $('avGrille').innerHTML=h; $('avInfo').textContent= (avProf()? 'Compte professeur : toutes les cases sont ouvertes. Les élèves voient le calendrier du 1er au 25 décembre. ' : avTest()? 'Version de test : toutes les cases sont ouvertes. ' : 'Une case par jour, à faire le jour même. ')+'Une fois le défi commencé : 15 minutes et '+AVENT_ESSAIS+' essais pour entrer le code.';
   $('avGagnB').style.display=avProf()?'block':'none'; $('avGagn').innerHTML='';
   montre('aventE');
 }
@@ -4122,21 +4127,32 @@ function avValide(){
   const bon=hAv(avCase,String(Math.round(x*1000)/1000))===A.h;
   if(avProf()){ avMaj(bon?'Code correct.':'Code faux.',bon?'ok':'ko'); return; }
   const v=prog['av'+avCase]||0; prog['av'+avCase]= bon? 10+v : v+1;
+  if(!bon) prog['avs'+avCase+'x'+(v+1)]=AV_OFF+Math.round(Math.max(-1e9,Math.min(1e9,x))*1000);   // réponse fausse, pour le suivi du professeur
   if(bon) prog['avd'+avCase]=Math.max(1,Math.floor(Date.now()/1000)-avDebut(avCase));   // durée de résolution, en secondes
-  sauve();
-  avMaj(bon?'':'Code faux.','ko'); if(!bon) $('avI').value='';
+  const nvB=bon?badgesNouveaux():[]; sauve();
+  avMaj(bon?'':'Code faux.','ko'); if(!bon) $('avI').value=''; annonceBadges(nvB);
 }
-$('avRaz').addEventListener('click',()=>{ delete prog['av'+avCase]; delete prog['avt'+avCase]; delete prog['avd'+avCase]; sauve(); $('avI').value=''; avMaj(''); });
+$('avRaz').addEventListener('click',()=>{ delete prog['av'+avCase]; delete prog['avt'+avCase]; delete prog['avd'+avCase]; for(let k=1;k<=AVENT_ESSAIS;k++) delete prog['avs'+avCase+'x'+k]; sauve(); $('avI').value=''; avMaj(''); });
 $('aventB').addEventListener('click',ecranAvent);
 $('avRetour').addEventListener('click',accueil);
 $('avcRetour').addEventListener('click',ecranAvent);
 $('avGrille').addEventListener('click',ev=>{ const b=ev.target.closest('.avc'); if(b&&!b.disabled) ecranCase(+b.dataset.j); });
-$('avGagnB').addEventListener('click',async()=>{
+$('avGagnB').addEventListener('click',async()=>{               // professeur : un tableau par jour (résultat, temps, échecs, réponses saisies)
   $('avGagn').innerHTML='<p>Chargement…</p>';
-  try{ const l=(await listeEleves()).filter(e=>e.id!==session.uid).sort((a,b)=>a.nom.localeCompare(b.nom)), maintenant=Math.floor(Date.now()/1000), nm=e=>(e.nom||'—').replace(/</g,'&lt;'); let h='';
-    for(let j=1;j<=25;j++){ const g=l.filter(e=>(e.prog['av'+j]||0)>=10).sort((a,b)=>(a.prog['avd'+j]||1e9)-(b.prog['avd'+j]||1e9)), p=l.filter(e=>{ const v=e.prog['av'+j]||0, t=e.prog['avt'+j]; return v<10&&(v>=AVENT_ESSAIS||(t&&AV_T0-t+AVENT_DUREE<=maintenant)); }); if(!g.length&&!p.length) continue;
-      h+='<p><b>'+j+' décembre</b> — gagné ('+g.length+') : '+(g.map(e=>nm(e)+(e.prog['avd'+j]?' ('+avDuree(e.prog['avd'+j])+(e.prog['av'+j]>10?', '+(e.prog['av'+j]-9)+'ᵉ essai':'')+')':'')).join(', ')||'personne')+(p.length?'<br><span class="avp">perdu ('+p.length+') : '+p.map(nm).join(', ')+'</span>':'')+'</p>'; }
-    $('avGagn').innerHTML=h||'<p>Aucune case jouée pour l’instant.</p>';
+  try{ const l=(await listeEleves()).filter(e=>e.id!==session.uid), maintenant=Math.floor(Date.now()/1000), nm=e=>(e.nom||'—').replace(/</g,'&lt;'); let h='';
+    const auj=Math.min(25,avJour());                                // tous les élèves, pour chaque jour déjà ouvert, du plus récent au plus ancien
+    for(let j=25;j>=1;j--){ const A=AVENT[j]; if(!A) continue;
+      const L=l.map(e=>{ const v=e.prog['av'+j]||0, t=e.prog['avt'+j]; if(!v&&!t) return {e,rien:1,ech:0,rep:[],d:0,rang:3};
+        const ok=v>=10, ech=ok?v-10:v, hors=!ok&&t&&AV_T0-t+AVENT_DUREE<=maintenant, perdu=!ok&&(ech>=AVENT_ESSAIS||hors), rep=[];
+        for(let k=1;k<=ech;k++){ const s=e.prog['avs'+j+'x'+k]; rep.push(s? String((s-AV_OFF)/1000).replace('.',',') : '?'); }
+        return {e,ok,perdu,ech,hors,rep,d:e.prog['avd'+j]||0,rang:ok?0:perdu?1:2}; })
+        .sort((a,b)=>a.rang-b.rang||(a.d||1e9)-(b.d||1e9)||a.e.nom.localeCompare(b.e.nom));
+      if(j>auj&&L.every(x=>x.rien)) continue; const ng=L.filter(x=>x.ok).length, nj=L.filter(x=>!x.rien).length;
+      h+='<h3 class="avj"><span>'+avEmo(A)+' '+j+(j===1?'er':'')+' décembre · '+A.theme+'</span><small>'+ng+' gagnant'+(ng>1?'s':'')+' · '+nj+' joueur'+(nj>1?'s':'')+' sur '+L.length+'</small></h3>'
+        +'<div class="tableau avt"><table><thead><tr><th>Élève</th><th>Résultat</th><th>Temps</th><th>Échecs</th><th>Réponses fausses'+(A.unite?' ('+A.unite+')':'')+'</th></tr></thead><tbody>'
+        +L.map(x=>'<tr class="'+(x.rien?'r':x.ok?'g':x.perdu?'p':'c')+'"><td>'+nm(x.e)+'</td><td>'+(x.rien?'Pas fait':x.ok?'Gagné':x.perdu?(x.ech>=AVENT_ESSAIS?'Perdu':'Temps écoulé'):'En cours')+'</td><td>'+(x.d?avDuree(x.d):'—')+'</td><td>'+(x.rien?'—':x.ech)+'</td><td>'+(x.rep.join(' ; ')||'—')+'</td></tr>').join('')
+        +'</tbody></table></div>'; }
+    $('avGagn').innerHTML=h||'<p>Aucune case ouverte pour l’instant.</p>';
   }catch(e){ $('avGagn').innerHTML='<p>Impossible de lire les données : '+e.message+'</p>'; }
 });
 
