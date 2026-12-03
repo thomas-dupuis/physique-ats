@@ -367,6 +367,13 @@
   .clF{flex-wrap:wrap}
   .clF input{flex:1 1 140px}
   .pied .lien{margin:0 8px}
+  .onglets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .onglets:empty{display:none}
+  .onglets button{border:2px solid var(--encre);background:#fff;border-radius:6px;padding:6px 10px;font-weight:700;font-family:var(--ui);font-size:.88rem;color:var(--encre);cursor:pointer}
+  .onglets button.actif{background:var(--jaune)}
+  .kcl{overflow-x:auto}
+  .kcl table{width:100%;border-collapse:collapse;font-size:.9rem}
+  .kcl th,.kcl td{text-align:left;padding:6px 8px;border-bottom:1px solid #d9dee8}
 </style>
 </head>
 <body>
@@ -395,7 +402,7 @@
       <button class="gros second" id="clB" type="button" style="margin:0 0 12px">Modifier la classe (nom, code)</button>
       <form class="renom clF" id="clF" style="display:none"><input id="clNom" type="text" maxlength="40" placeholder="Nom de la classe" aria-label="Nom de la classe"><input id="clCode" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="Code de la classe" aria-label="Code de la classe"><button class="gros" type="submit">Enregistrer</button></form>
       <button class="gros second" id="cleB" type="button" style="margin:0 0 12px;display:none">Code professeur (pour un collègue)</button>
-      <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="40" autocomplete="off" placeholder="Code professeur (6 caractères au minimum)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
+      <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="40" autocomplete="off" placeholder="Code professeur (6 à 20 lettres ou chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
       <button class="gros second" id="ancB" type="button" style="margin:0 0 12px;display:none">Inscrire les anciens élèves en ATS</button>
       <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
       <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
@@ -414,7 +421,7 @@
     <form class="bloc formu" id="cForm">
       <h2 id="cTitre">Se connecter</h2>
       <label id="cNomL">Prénom et nom<input id="cNom" type="text" autocomplete="name" maxlength="60"></label>
-      <label id="cCodeL">Code de la classe (donné par ton professeur)<input id="cCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="20"></label>
+      <label id="cCodeL">Code de la classe, donné par ton professeur (ou code professeur)<input id="cCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="20"></label>
       <label>Adresse e-mail<input id="cEmail" type="email" autocomplete="email" required></label>
       <label>Mot de passe<input id="cMdp" type="password" autocomplete="current-password" minlength="6" required></label>
       <p class="msg" id="cMsg"></p>
@@ -422,7 +429,7 @@
       <button class="leger" id="cBascule" type="button"></button>
       <button class="lien" id="cOubli" type="button">Mot de passe oublié</button>
     </form>
-    <p class="note">Le compte sert à enregistrer ta progression ; ton professeur peut la consulter.</p>
+    <p class="note">Le compte sert à enregistrer ta progression ; ton professeur peut la consulter. Pour créer un compte, il faut le code de la classe.</p>
   </section>
 
   <section class="ecran" id="codeE">
@@ -442,7 +449,7 @@
     <div class="haut"><button class="ferme" id="prRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Espace professeur</h2></div>
     <form class="bloc formu" id="prF">
       <h2>Créer ma classe</h2>
-      <label>Code professeur (donné par l’administrateur du jeu)<input id="prCle" type="password" autocomplete="off" maxlength="40" required></label>
+      <label>Code professeur (donné par l’administrateur du jeu)<input id="prCle" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" required></label>
       <label>Nom de la classe<input id="prNom" type="text" maxlength="40" placeholder="par exemple : ATS Lycée …" required></label>
       <label>Code de la classe, à donner aux élèves (4 à 20 lettres ou chiffres)<input id="prCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" required></label>
       <p class="msg" id="prMsg"></p>
@@ -490,6 +497,7 @@
 
   <section class="ecran" id="classE">
     <div class="haut"><button class="ferme" id="kRetour" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Classement</h2><button class="lien" id="kMaj">Actualiser</button></div>
+    <div class="onglets" id="kOnglets"></div>
     <div class="bloc rangs" id="kListe"></div>
     <p class="note">Niveau validé : 10 points. Ensuite, chaque nouvelle question réussie pour la couronne : 1 point (5 par série). Couronne : 20 points de plus. Niveau déjà couronné : 3 points par série réussie. Série perdue sur une erreur : −1 point.</p>
   </section>
@@ -3947,10 +3955,12 @@ async function recupere(){                                // fusionne la progres
   return true;
 }
 async function connexion(creer,email,mdp,nom,code){
+  const v= creer? await verifieCode(code) : {};            // pas de compte sans code valable (code de classe ou code professeur)
   const j=await appel(ID+(creer?'signUp':'signInWithPassword')+'?key='+FIREBASE.apiKey,{email,password:mdp,returnSecureToken:true});
   ouvre(j,nom);
   let ok=false, pb='';
-  try{ ok=await identifie(code); }catch(e){ pb=e.message; }
+  try{ ok=await identifie(v.prof||v.anciennes?'':code); }catch(e){ pb=e.message; }
+  if(!ok&&v.prof) return 'PROF';                           // code professeur : il reste à créer la classe
   if(!ok) return pb||' ';                                  // pas encore de classe : l'écran du code de classe prend la suite
   await entre(); return '';
 }
@@ -3981,6 +3991,15 @@ const efface=(chemin,t)=>appel(BASE()+chemin,null,{method:'DELETE',headers:{Auth
 const sv=(d,k)=>(d&&d.fields&&d.fields[k]&&d.fields[k].stringValue)||'';
 const normCode=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
 const REFUS='Refusé : les nouvelles règles Firebase ne sont pas encore publiées.';
+async function verifieCode(code){                         // avant de créer un compte : le code doit exister (lecture sans être connecté)
+  const C=normCode(code), court=C.length<4; let d;
+  try{ d=await appel(BASE()+'codes/'+(court?'AAAA':C),null,{method:'GET'}); }
+  catch(e){ if(e.code===403) return {anciennes:true};      // règles d'avant les classes : pas de code demandé
+            if(e.code!==404) throw e; d=null; }
+  if(court) throw new Error('Saisir le code de la classe (donné par le professeur).');
+  if(!d) throw new Error('Code inconnu : aucun compte n’a été créé. Demande le code à ton professeur.');
+  return {prof:sv(d,'prof')==='1',code:C};
+}
 async function rejoint(code,t){                           // inscrit le compte dans la classe désignée par le code
   const C=normCode(code); if(C.length<4) throw new Error('Saisir le code de la classe (donné par le professeur).');
   let d; try{ d=await lit('codes/'+C,t); }catch(e){ if(e.code===404) throw new Error('Code de classe inconnu.'); throw e; }
@@ -4017,13 +4036,13 @@ async function fixeClasse(nom,code){                      // professeur : nom et
   if(pris&&pris!==id) throw new Error('Ce code est déjà utilisé par une autre classe : en choisir un autre.');
   try{
     if(!pris) await ecrit('codes/'+C,{classe:id},t);
-    await ecrit('classes/'+id,{nom,code:C,prof:session.uid},t);
+    await ecrit('classes/'+id,{nom,code:C,prof:session.uid,profNom:(session.nom||'').slice(0,60)},t);
   }catch(e){ throw e.code===403? new Error(REFUS) : e; }
   const ancien=session.ccode; session.cnom=nom; session.ccode=C; gardeSession();
   if(ancien&&ancien!==C){ try{ await efface('codes/'+ancien,t); }catch(e){} }
 }
 async function devientProf(cle,nom,code){                 // un compte devient professeur grâce au code professeur, et crée sa classe
-  const t=await monJeton(), uid=session.uid, C=normCode(code); cle=(cle||'').trim(); nom=(nom||'').trim().slice(0,40);
+  const t=await monJeton(), uid=session.uid, C=normCode(code); cle=normCode(cle); nom=(nom||'').trim().slice(0,40);
   if(cle.length<6) throw new Error('Saisir le code professeur.');
   if(nom.length<2) throw new Error('Indiquer le nom de la classe.');
   if(C.length<4) throw new Error('Code de classe : 4 à 20 lettres ou chiffres.');
@@ -4035,7 +4054,7 @@ async function devientProf(cle,nom,code){                 // un compte devient p
   const avant=RAC();                                      // l'ancienne ligne d'élève du nouveau professeur est retirée de son ancienne classe
   if(session.classe&&session.classe!==uid){ for(const c of ['eleves/','classement/']){ try{ await efface(avant+c+uid,t); }catch(e){} } }
   if(!pris) await ecrit('codes/'+C,{classe:uid},t);
-  await ecrit('classes/'+uid,{nom,code:C,prof:uid},t);
+  await ecrit('classes/'+uid,{nom,code:C,prof:uid,profNom:(session.nom||'').slice(0,60)},t);
   await ecrit('comptes/'+uid,{classe:uid,code:C},t);
   session.classe=uid; session.prof=true; session.cnom=nom; session.ccode=C; session.sansClasses=false; gardeSession();
 }
@@ -4048,8 +4067,14 @@ async function inscritAnciens(){                          // administrateur : do
   return {faits,deja};
 }
 async function litCleProf(){ const t=await monJeton(); try{ return sv(await lit('secrets/prof',t),'code'); }catch(e){ if(e.code===404) return ''; throw e.code===403? new Error(REFUS) : e; } }
-async function fixeCleProf(cle){ cle=(cle||'').trim(); if(cle.length<6) throw new Error('Code professeur : 6 caractères au minimum.');
-  const t=await monJeton(); try{ await ecrit('secrets/prof',{code:cle.slice(0,40)},t); }catch(e){ throw e.code===403? new Error(REFUS) : e; } }
+async function fixeCleProf(cle){                          // administrateur : le code professeur (secrets/prof), et sa trace dans « codes » pour la vérification avant création du compte
+  const C=normCode(cle); if(C.length<6) throw new Error('Code professeur : 6 à 20 lettres ou chiffres.');
+  const t=await monJeton(), ancien=await litCleProf(); let pris=null;
+  try{ pris=await lit('codes/'+C,t); }catch(e){ if(e.code!==404) throw e; }
+  if(pris&&sv(pris,'prof')!=='1') throw new Error('Ce code est déjà un code de classe : en choisir un autre.');
+  try{ if(!pris) await ecrit('codes/'+C,{prof:'1'},t); await ecrit('secrets/prof',{code:C},t); }catch(e){ throw e.code===403? new Error(REFUS) : e; }
+  if(ancien&&ancien!==C){ try{ await efface('codes/'+ancien,t); }catch(e){} }
+  return C; }
 chargeLocal();
 /* =====================================================================
    7. INTERFACE
@@ -4338,8 +4363,9 @@ $('cForm').addEventListener('submit',async ev=>{
   const email=$('cEmail').value.trim(), mdp=$('cMdp').value, nom= modeCreer? $('cNom').value.trim() : '';   // le nom ne sert qu'à la création
   if(modeCreer&&nom.length<3){ dit('Indiquer prénom et nom.'); return; }
   $('cOk').disabled=true; dit('Connexion…',true);
-  try{ const pb=await connexion(modeCreer,email,mdp,nom,modeCreer?$('cCode').value:''); $('cMdp').value=''; $('cNom').value=''; $('cCode').value='';
-    if(pb) ecranCode(pb.trim()); else arrive(); }
+  const codeSaisi=modeCreer?$('cCode').value:'';
+  try{ const pb=await connexion(modeCreer,email,mdp,nom,codeSaisi); $('cMdp').value=''; $('cNom').value=''; $('cCode').value='';
+    if(pb==='PROF'){ $('prCle').value=codeSaisi; ecranProf(); } else if(pb) ecranCode(pb.trim()); else arrive(); }
   catch(e){ dit(e.message); }
   $('cOk').disabled=false;
 });
@@ -4378,7 +4404,7 @@ $('ancB').addEventListener('click',async()=>{ $('ancB').disabled=true; ditE('ban
 $('cleB').addEventListener('click',async()=>{ const o=$('cleF').style.display==='none'; $('cleF').style.display=o?'flex':'none'; $('clF').style.display='none'; if(!o) return;
   try{ $('cleI').value=await litCleProf(); }catch(e){ ditE('bandM',e.message); } });
 $('cleF').addEventListener('submit',async ev=>{ ev.preventDefault();
-  try{ await fixeCleProf($('cleI').value); $('cleF').style.display='none'; ditE('bandM','Code professeur enregistré.',true); }
+  try{ const c=await fixeCleProf($('cleI').value); $('cleF').style.display='none'; ditE('bandM','Code professeur enregistré : '+c,true); }
   catch(e){ ditE('bandM',e.message); } });
 $('renom').addEventListener('click',()=>{ $('renomF').style.display='flex'; $('renomI').value=session.nom||''; $('renomI').focus(); });
 $('renomF').addEventListener('submit',ev=>{ ev.preventDefault(); const n=$('renomI').value.trim(); if(n.length<3) return;
@@ -4431,18 +4457,18 @@ async function majClassement(t){
   const pts=points(prog,echecs), b=bilan(prog,echecs), sig=[session.uid,session.nom,pts,b.niv,b.cour,b.ech].join('|'); if(sig===dernierC) return;
   try{ await ecritC(t,session.uid,session.nom,pts,b); dernierC=sig; }catch(e){}
 }
-async function litClassement(t){
+async function litClassement(t,rac){ if(rac===undefined) rac=RAC();
   let out=[], page='';
-  do{ const d=await appel(BASE()+RAC()+'classement?pageSize=300'+(page?'&pageToken='+page:''),null,{method:'GET',headers:{Authorization:'Bearer '+t}});
+  do{ const d=await appel(BASE()+rac+'classement?pageSize=300'+(page?'&pageToken='+page:''),null,{method:'GET',headers:{Authorization:'Bearer '+t}});
     (d.documents||[]).forEach(x=>{ const f=x.fields||{}, n=k=>f[k]? +f[k].integerValue||0 : undefined;
       out.push({id:x.name.split('/').pop(),nom:(f.nom&&f.nom.stringValue)||'',pts:n('pts')||0,niv:n('niv'),cour:n('cour'),ech:n('ech')}); });
     page=d.nextPageToken||''; }while(page);
   return out;
 }
 /* noms retirés du classement par le professeur : un document « infos/m_<uid> » (texte « 1 ») par élève retiré */
-async function litMasques(t){
+async function litMasques(t,rac){ if(rac===undefined) rac=RAC();
   const m=new Set(); let page='';
-  do{ const d=await appel(BASE()+RAC()+'infos?pageSize=300'+(page?'&pageToken='+page:''),null,{method:'GET',headers:{Authorization:'Bearer '+t}});
+  do{ const d=await appel(BASE()+rac+'infos?pageSize=300'+(page?'&pageToken='+page:''),null,{method:'GET',headers:{Authorization:'Bearer '+t}});
     (d.documents||[]).forEach(x=>{ const id=x.name.split('/').pop(); if(id.startsWith('m_')&&x.fields&&x.fields.texte&&x.fields.texte.stringValue==='1') m.add(id.slice(2)); });
     page=d.nextPageToken||''; }while(page);
   return m;
@@ -4476,7 +4502,7 @@ const I_NIV='<svg class="ico iniv" viewBox="0 0 14 14" aria-hidden="true"><rect 
 const I_ECH='<svg class="ico iech" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M4.5 4.5 L9.5 9.5 M9.5 4.5 L4.5 9.5"/></svg>';
 const ligneC=e=>'<span class="nm">'+(e.nom||'—').replace(/</g,'&lt;')+(e.niv===undefined?'':'<small><span>'+I_NIV+pl(e.niv,'niveau')+'</span><span>'+COURONNE+pl(e.cour,'couronne')+'</span><span>'+I_ECH+pl(e.ech,'échec')+'</span></small>')+'</span>';
 function dessineClassement(){
-  const prof=estProf(session.email), vus=rangsL.filter(e=>!rangsM.has(e.id)), caches=prof? rangsL.filter(e=>rangsM.has(e.id)) : [];
+  const prof=estProf(session.email)&&!lectureC, vus=rangsL.filter(e=>!rangsM.has(e.id)), caches=prof? rangsL.filter(e=>rangsM.has(e.id)) : [];
   let h='', rang=0;
   vus.forEach((e,i)=>{ if(!i||e.pts!==vus[i-1].pts) rang=i+1;
     h+='<div class="rg'+(rang<=3?' top':'')+(e.id===session.uid?' moi':'')+'">'+rangH(rang)+ligneC(e)+'<span class="pt">'+e.pts+' <small>pt'+(e.pts>1?'s':'')+'</small></span>'
@@ -4485,8 +4511,36 @@ function dessineClassement(){
     +caches.map(e=>'<div class="rg hors"><span class="rn">–</span>'+ligneC(e)+'<span class="pt">'+e.pts+' <small>pt'+(e.pts>1?'s':'')+'</small></span><button class="lien masq" data-id="'+e.id+'" data-m="">Remettre</button></div>').join('');
   $('kListe').innerHTML= h || '<p>Aucun élève dans le classement pour l\u2019instant.</p>';
 }
+/* administrateur : un onglet par classe (classement de chaque classe, en lecture seule hors ATS) et un onglet « Classes et professeurs » */
+let ongletC='ATS', classesA=null, lectureC=false;
+const echC=s=>(s||'—').replace(/</g,'&lt;');
 async function classement(){
-  montre('classE'); $('kListe').innerHTML='<p>Chargement…</p>';
+  if(!(session&&estAdmin(session.email))||session.sansClasses){ $('kOnglets').innerHTML=''; return classementMoi(); }
+  montre('classE'); let t;
+  try{ t=await monJeton();
+    if(!classesA){ const d=await appel(BASE()+'classes?pageSize=300',null,{method:'GET',headers:{Authorization:'Bearer '+t}});
+      classesA=(d.documents||[]).map(x=>({id:x.name.split('/').pop(),nom:sv(x,'nom'),code:sv(x,'code'),prof:sv(x,'profNom')}));
+      if(!classesA.some(c=>c.id==='ATS')) classesA.unshift({id:'ATS',nom:'ATS',code:'',prof:''});
+      classesA.forEach(c=>{ if(c.id==='ATS') c.prof=session.nom; });
+      classesA.sort((a,b)=>(b.id==='ATS')-(a.id==='ATS')||a.nom.localeCompare(b.nom)); }
+  }catch(e){ classesA=null; $('kOnglets').innerHTML=''; return classementMoi(); }
+  if(ongletC!=='*'&&!classesA.some(c=>c.id===ongletC)) ongletC='ATS';
+  $('kOnglets').innerHTML=classesA.map(c=>'<button type="button" data-c="'+c.id+'"'+(c.id===ongletC?' class="actif"':'')+'>'+echC(c.nom)+'</button>').join('')
+    +'<button type="button" data-c="*"'+(ongletC==='*'?' class="actif"':'')+'>Classes et professeurs</button>';
+  if(ongletC==='ATS') return classementMoi();
+  $('kListe').innerHTML='<p>Chargement…</p>';
+  try{
+    if(ongletC==='*'){
+      const n=await Promise.all(classesA.map(c=>litClassement(t,c.id==='ATS'?'':'classes/'+c.id+'/').then(l=>l.length,()=>'?')));
+      $('kListe').innerHTML='<div class="tableau kcl"><table><thead><tr><th>Classe</th><th>Professeur</th><th>Code</th><th>Élèves</th></tr></thead><tbody>'
+        +classesA.map((c,i)=>'<tr><td><b>'+echC(c.nom)+'</b></td><td>'+echC(c.prof)+'</td><td>'+echC(c.code)+'</td><td>'+n[i]+'</td></tr>').join('')+'</tbody></table></div>';
+    }else{ const rac='classes/'+ongletC+'/', [l,m]=await Promise.all([litClassement(t,rac),litMasques(t,rac)]);
+      lectureC=true; rangsL=triC(l); rangsM=m; dessineClassement(); }
+  }catch(e){ $('kListe').innerHTML='<p>'+(e.code===403?REFUS:'Impossible de lire : '+e.message)+'</p>'; }
+}
+$('kOnglets').addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; ongletC=b.dataset.c; classement(); });
+async function classementMoi(){
+  lectureC=false; montre('classE'); $('kListe').innerHTML='<p>Chargement…</p>';
   try{
     const t=await monJeton(), prof=estProf(session.email); let l;
     if(prof){
@@ -4509,8 +4563,8 @@ $('kListe').addEventListener('click',async ev=>{
 $('aideB').addEventListener('click',()=>{ const o=$('regles').style.display==='none'; $('regles').style.display=o?'block':'none'; $('aideB').classList.toggle('ouvert',o); $('aideB').setAttribute('aria-expanded',o); });
 $('badgesB').addEventListener('click',ecranBadges);
 $('bRetour').addEventListener('click',accueil);
-$('classB').addEventListener('click',classement);
-$('kMaj').addEventListener('click',classement);
+$('classB').addEventListener('click',()=>classement());
+$('kMaj').addEventListener('click',()=>{ classesA=null; classement(); });
 $('kRetour').addEventListener('click',accueil);
 
 /* ---------- bandeaux déroulants ---------- deux textes écrits par le professeur depuis le jeu :
