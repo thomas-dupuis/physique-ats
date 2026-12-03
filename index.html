@@ -380,7 +380,6 @@
 <div class="toastB" id="toastB" role="status" aria-live="polite"></div>
 <div class="page">
   <section class="ecran actif" id="accueil">
-    <div class="bandeau message" id="bandeau2" style="display:none"><span class="bl">Message</span><div class="bd"><span id="bandeau2T"></span></div></div>
     <div class="bandeau" id="bandeau" style="display:none"><span class="bl">Nouveau</span><div class="bd"><span id="bandeauT"></span></div></div>
     <div class="tete">
       <button class="aide" id="aideB" type="button" aria-label="Règles du jeu" aria-expanded="false">?</button>
@@ -403,12 +402,9 @@
       <form class="renom clF" id="clF" style="display:none"><input id="clNom" type="text" maxlength="40" placeholder="Nom de la classe" aria-label="Nom de la classe"><input id="clCode" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="Code de la classe" aria-label="Code de la classe"><button class="gros" type="submit">Enregistrer</button></form>
       <button class="gros second" id="cleB" type="button" style="margin:0 0 12px;display:none">Code professeur (pour un collègue)</button>
       <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="40" autocomplete="off" placeholder="Code professeur (6 à 20 lettres ou chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
-      <button class="gros second" id="ancB" type="button" style="margin:0 0 12px;display:none">Inscrire les anciens élèves en ATS</button>
       <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
       <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
       <form class="renom" id="bandF" style="display:none"><input id="bandI" type="text" maxlength="200" placeholder="Texte du bandeau (vide = pas de bandeau)" aria-label="Texte du bandeau"><button class="gros" type="submit">Publier</button></form>
-      <button class="gros second" id="msgB" type="button" style="margin:0 0 12px">Modifier le message aux élèves</button>
-      <form class="renom" id="msgF" style="display:none"><input id="msgI" type="text" maxlength="200" placeholder="Message aux élèves (vide = pas de message)" aria-label="Message aux élèves"><button class="gros" type="submit">Publier</button></form>
       <p class="msg" id="bandM"></p>
     </div>
     <button class="gros avent" id="aventB" type="button" style="display:none">Calendrier de l’Avent</button>
@@ -455,7 +451,7 @@
       <p class="msg" id="prMsg"></p>
       <button class="gros" id="prOk" type="submit">Créer ma classe</button>
     </form>
-    <p class="note">Vos élèves créent leur compte dans le jeu avec le code de la classe. Vous seul voyez leurs résultats ; le classement et les messages sont propres à votre classe.</p>
+    <p class="note">Vos élèves créent leur compte dans le jeu avec le code de la classe. Vous seul voyez leurs résultats ; le classement et le bandeau « Nouveau » sont propres à votre classe.</p>
   </section>
 
   <section class="ecran" id="suiviE">
@@ -4230,7 +4226,7 @@ function accueil(){
   $('competences').innerHTML=h;
   const mp=points(prog,echecs); $('mesPts').textContent=mp; $('mesPtsL').textContent='point'+(mp>1?'s':'');
   $('classB').style.display=EN_LIGNE&&session?'block':'none';
-  $('outilsProf').style.display=EN_LIGNE&&session&&estProf(session.email)?'block':'none'; $('bandF').style.display='none'; $('msgF').style.display='none'; $('bandM').textContent='';
+  $('outilsProf').style.display=EN_LIGNE&&session&&estProf(session.email)?'block':'none'; $('bandF').style.display='none'; $('bandM').textContent='';
   montreBandeau(); montrePodium();
   $('aventB').style.display=theme<0&&avVisible()?'block':'none';
   $('compte').style.display=EN_LIGNE?'flex':'none';
@@ -4238,7 +4234,7 @@ function accueil(){
   if(EN_LIGNE&&session){ $('qui').textContent=session.nom||session.email; $('maClasse').textContent= session.cnom&&!session.sansClasses? 'Classe : '+session.cnom : ''; }
   $('profB').style.display=EN_LIGNE&&session&&!estProf()&&!session.sansClasses?'inline':'none';
   if(EN_LIGNE&&session&&estProf()){ $('clInfo').innerHTML='Classe : <b>'+(session.cnom||'—').replace(/</g,'&lt;')+'</b> · code à donner aux élèves : '+(session.ccode?'<b class="codeC">'+session.ccode+'</b>':'<b>aucun</b> (les nouveaux élèves ne peuvent pas s’inscrire dans la classe)');
-    $('clF').style.display='none'; $('cleF').style.display='none'; $('cleB').style.display=$('ancB').style.display=estAdmin(session.email)?'block':'none'; }
+    $('clF').style.display='none'; $('cleF').style.display='none'; $('cleB').style.display=estAdmin(session.email)?'block':'none'; }
   $('raz').style.display=EN_LIGNE?'none':'inline';
   $('raz').textContent=RAZ;
   montre('accueil');
@@ -4375,7 +4371,7 @@ $('cOubli').addEventListener('click',async ()=>{
 });
 function sort(){ theme=-1; deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ localStorage.removeItem(B.cle); }catch(e){} }); modeCreer=false; $('cNom').value=''; $('cMdp').value=''; ecranConnexion(); }
 $('sortir').addEventListener('click',sort);
-function arrive(){ podiumGarde(); const nvB=badgesNouveaux(); if(nvB.length) sauve(); accueil(); annonceBadges(nvB); litBandeau(); litPodium(); }   // entrée dans le jeu, la classe étant connue
+function arrive(){ podiumGarde(); const nvB=badgesNouveaux(); if(nvB.length) sauve(); accueil(); annonceBadges(nvB); litBandeau(); litPodium(); anciensAuto(); }   // entrée dans le jeu, la classe étant connue
 
 /* ---------- classes : code de classe, espace professeur ---------- */
 const ditE=(el,t,ok)=>{ $(el).textContent=t||''; $(el).className='msg'+(t?(ok?' ok':' ko'):''); };
@@ -4397,10 +4393,13 @@ $('clB').addEventListener('click',()=>{ const o=$('clF').style.display==='none';
 $('clF').addEventListener('submit',async ev=>{ ev.preventDefault();
   try{ await fixeClasse($('clNom').value,$('clCode').value); accueil(); ditE('bandM','Classe enregistrée. Code à donner aux élèves : '+session.ccode,true); }
   catch(e){ ditE('bandM',e.message); } });
-$('ancB').addEventListener('click',async()=>{ $('ancB').disabled=true; ditE('bandM','Inscription des anciens élèves…',true);
-  try{ const r=await inscritAnciens(); ditE('bandM',r.faits+' élève'+(r.faits>1?'s':'')+' inscrit'+(r.faits>1?'s':'')+' en ATS ; '+r.deja+' l’étai'+(r.deja>1?'ent':'t')+' déjà.',true); }
-  catch(e){ ditE('bandM',e.message); }
-  $('ancB').disabled=false; });
+/* les élèves d'avant les classes sont inscrits en ATS automatiquement quand l'administrateur ouvre le jeu (sans bouton) ;
+   une fois que tous le sont, ce n'est plus refait sur cet appareil */
+async function anciensAuto(){
+  if(!EN_LIGNE||!session||!estAdmin(session.email)||session.sansClasses) return;
+  const cle=CLE+'_anciens'; try{ if(localStorage.getItem(cle)==='1') return; }catch(e){}
+  try{ const r=await inscritAnciens(); if(!r.faits){ try{ localStorage.setItem(cle,'1'); }catch(e){} } }catch(e){}
+}
 $('cleB').addEventListener('click',async()=>{ const o=$('cleF').style.display==='none'; $('cleF').style.display=o?'flex':'none'; $('clF').style.display='none'; if(!o) return;
   try{ $('cleI').value=await litCleProf(); }catch(e){ ditE('bandM',e.message); } });
 $('cleF').addEventListener('submit',async ev=>{ ev.preventDefault();
@@ -4569,7 +4568,7 @@ $('kRetour').addEventListener('click',accueil);
 
 /* ---------- bandeaux déroulants ---------- deux textes écrits par le professeur depuis le jeu :
    « infos/bandeau » (nouveautés, étiquette « Nouveau ») et « infos/message » (message aux élèves, étiquette « Message »). */
-const BANDEAUX=[{doc:'bandeau',el:'bandeau',b:'bandB',f:'bandF',i:'bandI',nom:'Bandeau'},{doc:'message',el:'bandeau2',b:'msgB',f:'msgF',i:'msgI',nom:'Message'}];
+const BANDEAUX=[{doc:'bandeau',el:'bandeau',b:'bandB',f:'bandF',i:'bandI',nom:'Bandeau'}];
 BANDEAUX.forEach(B=>{ B.cle=CLE+'_'+B.doc; B.txt=''; try{ B.txt=localStorage.getItem(B.cle)||''; }catch(e){} });
 function montreBandeau(){
   BANDEAUX.forEach(B=>{ const vu=EN_LIGNE&&session&&theme<0&&!!B.txt, T=$(B.el+'T');
@@ -4824,7 +4823,7 @@ else{ const attente=EN_LIGNE&&session.classe==='';          // compte sans class
     if(!classe){ if(!attente) ecranCode(''); return; }
     if(attente) chargeLocal();
     const ok=await recupere(); if(ok===false){ sort(); return; }
-    const nvB=badgesNouveaux(); sauve(); accueil(); litBandeau(); litPodium(); annonceBadges(nvB); })(); if(!EN_LIGNE){ const nvB=badgesNouveaux(); if(nvB.length){ sauve(); annonceBadges(nvB); } } }
+    const nvB=badgesNouveaux(); sauve(); accueil(); litBandeau(); litPodium(); annonceBadges(nvB); anciensAuto(); })(); if(!EN_LIGNE){ const nvB=badgesNouveaux(); if(nvB.length){ sauve(); annonceBadges(nvB); } } }
 </script>
 </body>
 </html>
