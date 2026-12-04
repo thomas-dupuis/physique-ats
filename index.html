@@ -510,6 +510,49 @@
   .gros.danger:active{background:#b83523}
   .pied{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
   a.lien{display:inline-block}
+
+  /* =====================================================================
+     MENU DE L'ACCUEIL ET DUELS (04/12/2026)
+     ===================================================================== */
+  .menuP{margin-top:4px}
+  .menuP .theme{grid-template-columns:1fr}
+  .menuP .theme .tp{margin-top:3px}
+  #mGestion{background:var(--nuit2);color:#fff6e3;--encre:#fff6e3;--gris:#c9d3ea}
+  .dbloc{padding:14px 14px 16px;margin-bottom:14px}
+  .dbloc h2{margin:0 0 6px;font-size:1.15rem}
+  .dbloc .dtxt{margin:6px 0;font-size:.95rem;line-height:1.4}
+  .dbloc .renom{margin:8px 0 0}
+  .dbloc .renom input{background:#fff;border:2px solid var(--trait);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+  .dbloc .renom .gros{margin-top:0}
+  .dbloc .gros.second{background:var(--nuit);color:#fff6e3}
+  .dchaps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+  .dch{font:inherit;text-align:left;background:#fff;border:2px solid var(--trait);border-radius:12px;padding:8px 10px;color:#14213d;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+  .dch b{font-size:.95rem}
+  .dch span{font-size:.74rem;line-height:1.2;color:#5d6a82}
+  .dch[aria-pressed="true"]{background:#ffe9bf;border-color:var(--ambre)}
+  .dcode{font-family:ui-monospace,Consolas,monospace;font-size:2.5rem;font-weight:800;letter-spacing:.2em;text-align:center;margin:8px 0 10px;color:#14213d;background:#ffe9bf;border-radius:14px;padding:10px 0 10px .2em}
+  .datt{font-weight:700}
+  .datt::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:8px;vertical-align:-.1em;border:3px solid var(--ambre);border-right-color:transparent;border-radius:50%;animation:dtourne .9s linear infinite}
+  @keyframes dtourne{to{transform:rotate(360deg)}}
+  .dliste{margin:4px 0 8px;padding-left:20px;line-height:1.5}
+  .dscore{flex-direction:column;gap:2px;background:var(--nuit);color:#fff6e3;border-radius:14px;padding:8px 12px 9px;margin:0 0 10px;font-family:var(--ui)}
+  .dscore .dq{font-size:.78rem;font-weight:600;color:#c9d3ea;text-align:center}
+  .dscore .dq i{font-style:normal}
+  .dscore .dl{display:flex;align-items:center;gap:10px}
+  .dscore .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.95rem}
+  .dscore .dn:last-child{text-align:right}
+  .dscore .ds{flex:none;font-weight:800;font-size:1.35rem;color:var(--ambre);white-space:nowrap}
+  .detat{font-family:var(--ui);margin:0 0 10px;padding:8px 12px;border-radius:12px;font-size:.95rem;line-height:1.35;background:#eef1f7;color:#14213d}
+  .detat.libre{background:#ffe9bf}
+  .detat .lien{color:#14213d;text-align:left;padding:4px 0 0}
+  .retourq .verdict small{display:block;font-weight:600;font-size:.82rem;margin-top:2px}
+  .retourq.nul .verdict{background:#5d6a82}
+  .dfin .tampon.gris{color:#aebad2;border-color:#aebad2}
+  .dfin .dres{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1rem;margin:14px 0 6px}
+  .dfin .dres b{font-size:2rem;color:var(--ambre);white-space:nowrap}
+  .dfin .dres .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-weight:600}
+  .dfin .dres .dn:last-child{text-align:left}
+  .dbloc>.gros{margin-top:10px}
 </style>
 </head>
 <body>
@@ -537,25 +580,21 @@
       <p><b>5 questions</b> par niveau, <b>aucune erreur</b> permise. Tous les niveaux sont ouverts : jaune à faire, vert validé, vert foncé couronné.</p>
       <p>Refaire un niveau validé coche 5 nouvelles questions : la <b>couronne</b> s’obtient quand toutes sont réussies.</p>
       <h2>Points</h2>
-      <ul><li>Niveau validé : <b>10 points</b>.</li><li>Ensuite, chaque nouvelle question réussie pour la couronne : <b>1 point</b> (5 par série).</li><li>Couronne : <b>20 points</b> de plus.</li><li>Niveau déjà couronné : chaque série réussie rapporte encore <b>3 points</b>.</li><li>Série perdue sur une erreur : <b>−1 point</b>.</li></ul>
+      <ul><li>Niveau validé : <b>10 points</b>.</li><li>Ensuite, chaque nouvelle question réussie pour la couronne : <b>1 point</b> (5 par série).</li><li>Couronne : <b>20 points</b> de plus.</li><li>Niveau déjà couronné : chaque série réussie rapporte encore <b>3 points</b>.</li><li>Série perdue sur une erreur : <b>−1 point</b>.</li><li>Duel gagné : <b>15 points</b>.</li><li>Duel abandonné : <b>−10 points</b>, et aucun point pour l’adversaire.</li></ul>
     </div>
     <div class="compte" id="compte" style="display:none"><span>Connecté : <b id="qui"></b> <button class="lien" id="renom" type="button">modifier</button><small class="maClasse" id="maClasse"></small></span><button class="lien" id="sortir">Se déconnecter</button></div>
     <form class="renom" id="renomF" style="display:none"><input id="renomI" type="text" maxlength="60" autocomplete="name" aria-label="Prénom et nom"><button class="gros" type="submit">Enregistrer</button></form>
-    <div class="points"><span class="pts"><b id="mesPts">0</b> <span id="mesPtsL">points</span></span><span class="liensP"><button class="leger" id="badgesB" type="button">Badges</button><button class="leger" id="classB" type="button" style="display:none">Classement</button></span></div>
-    <div id="outilsProf" style="display:none">
-      <p class="clInfo" id="clInfo"></p>
-      <button class="gros second" id="clB" type="button" style="margin:0 0 12px">Modifier la classe (nom, code)</button>
-      <form class="renom clF" id="clF" style="display:none"><input id="clNom" type="text" maxlength="40" placeholder="Nom de la classe (ex. ATS)" aria-label="Nom de la classe"><input id="clEtab" type="text" maxlength="40" placeholder="Établissement (ex. Coeffin)" aria-label="Établissement"><input id="clCode" type="text" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Code de la classe" aria-label="Code de la classe"><button class="gros" type="submit">Enregistrer</button></form>
-      <button class="gros second" id="cleB" type="button" style="margin:0 0 12px;display:none">Code professeur (pour un collègue)</button>
-      <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Code professeur (8 caractères au moins, lettres et chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
-      <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
-      <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
-      <form class="renom" id="bandF" style="display:none"><input id="bandI" type="text" maxlength="200" placeholder="Texte du bandeau (vide = pas de bandeau)" aria-label="Texte du bandeau"><button class="gros" type="submit">Publier</button></form>
-      <p class="msg" id="bandM"></p>
-    </div>
+    <div class="points"><span class="pts"><b id="mesPts">0</b> <span id="mesPtsL">points</span></span></div>
     <button class="gros avent" id="aventB" type="button" style="display:none">Calendrier de l’Avent</button>
+    <div class="themes menuP" id="menuP">
+      <button class="theme" id="mGestion" type="button" style="display:none"><span class="tn">Gestion professeur</span><span class="tp">Classe, suivi des élèves, bandeau « Nouveau »</span></button>
+      <button class="theme" id="mSolo" type="button"><span class="tn">Entraînement seul</span><span class="tp" id="mSoloT"></span></button>
+      <button class="theme" id="mDuel" type="button" style="display:none"><span class="tn">Duel</span><span class="tp" id="mDuelT">Affronte un camarade de ta classe</span></button>
+      <button class="theme" id="classB" type="button" style="display:none"><span class="tn">Classement</span><span class="tp">Les points de la classe</span></button>
+      <button class="theme" id="badgesB" type="button"><span class="tn">Badges</span><span class="tp" id="mBadgesT"></span></button>
+    </div>
     <div id="competences"></div>
-    <div class="pied"><button class="lien" id="raz">Effacer ma progression</button><button class="lien" id="profB" type="button" style="display:none">Je suis professeur</button><a class="lien" id="confL" href="confidentialite.html" style="display:none">Confidentialité</a><button class="lien" id="supB" type="button" style="display:none">Supprimer mon compte</button></div>
+    <div class="pied" id="pied"><button class="lien" id="raz">Effacer ma progression</button><button class="lien" id="profB" type="button" style="display:none">Je suis professeur</button><a class="lien" id="confL" href="confidentialite.html" style="display:none">Confidentialité</a><button class="lien" id="supB" type="button" style="display:none">Supprimer mon compte</button></div>
   </section>
 
   <section class="ecran" id="connexion">
@@ -612,6 +651,26 @@
     <p class="note">Vos élèves créent leur compte dans le jeu avec le code de la classe. Vous seul voyez leurs résultats ; le classement et le bandeau « Nouveau » sont propres à votre classe.</p>
   </section>
 
+  <section class="ecran" id="gestionE">
+    <div class="haut"><button class="ferme" id="geRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Gestion professeur</h2></div>
+    <div id="outilsProf">
+      <p class="clInfo" id="clInfo"></p>
+      <button class="gros second" id="clB" type="button" style="margin:0 0 12px">Modifier la classe (nom, code)</button>
+      <form class="renom clF" id="clF" style="display:none"><input id="clNom" type="text" maxlength="40" placeholder="Nom de la classe (ex. ATS)" aria-label="Nom de la classe"><input id="clEtab" type="text" maxlength="40" placeholder="Établissement (ex. Coeffin)" aria-label="Établissement"><input id="clCode" type="text" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Code de la classe" aria-label="Code de la classe"><button class="gros" type="submit">Enregistrer</button></form>
+      <button class="gros second" id="cleB" type="button" style="margin:0 0 12px;display:none">Code professeur (pour un collègue)</button>
+      <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Code professeur (8 caractères au moins, lettres et chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
+      <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
+      <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
+      <form class="renom" id="bandF" style="display:none"><input id="bandI" type="text" maxlength="200" placeholder="Texte du bandeau (vide = pas de bandeau)" aria-label="Texte du bandeau"><button class="gros" type="submit">Publier</button></form>
+      <p class="msg" id="bandM"></p>
+    </div>
+  </section>
+
+  <section class="ecran" id="duelE">
+    <div class="haut"><button class="ferme" id="duRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Duel</h2></div>
+    <div id="duCorps"></div>
+  </section>
+
   <section class="ecran" id="suiviE">
     <div class="haut"><button class="ferme" id="sRetour" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Suivi des élèves</h2><button class="lien" id="sMaj">Actualiser</button></div>
     <div class="bloc tableau" id="sTable"></div>
@@ -653,7 +712,7 @@
     <div class="haut"><button class="ferme" id="kRetour" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Classement</h2><button class="lien" id="kMaj">Actualiser</button></div>
     <select class="choixC" id="kChoix" aria-label="Classe affichée" style="display:none"></select>
     <div class="bloc rangs" id="kListe"></div>
-    <p class="note">Niveau validé : 10 points. Ensuite, chaque nouvelle question réussie pour la couronne : 1 point (5 par série). Couronne : 20 points de plus. Niveau déjà couronné : 3 points par série réussie. Série perdue sur une erreur : −1 point.</p>
+    <p class="note">Niveau validé : 10 points. Ensuite, chaque nouvelle question réussie pour la couronne : 1 point (5 par série). Couronne : 20 points de plus. Niveau déjà couronné : 3 points par série réussie. Série perdue sur une erreur : −1 point. Duel gagné : 15 points. Duel abandonné : −10 points.</p>
   </section>
 
   <section class="ecran" id="jeu">
@@ -661,7 +720,9 @@
       <button class="ferme" id="menu" aria-label="Retour au menu">✕</button>
       <div class="pas" id="pas"></div>
     </div>
+    <div class="dscore" id="dScore" style="display:none"></div>
     <p class="ou" id="ou"></p>
+    <p class="detat" id="dEtat" style="display:none" role="status" aria-live="polite"></p>
     <div class="bloc schema" id="schema"></div>
     <p class="enonce" id="enonce"></p>
     <div class="question" id="question"></div>
@@ -4295,15 +4356,15 @@ function serie5(exo,niv,cle,k){                               // 5 questions : d
 
 /* ---------- points ----------
    niveau validé : 10 ; ensuite 1 point par nouvelle question cochée (5 par série, la série de validation en coche déjà 5) ;
-   couronne : +20 ; niveau déjà couronné : +3 par série réussie (compteur prog[cle+'_r'+k]) ; série perdue : −1 ; jamais sous 0. Calculé à partir de la progression enregistrée : rien de plus à stocker. */
-const NBQ={};
+   couronne : +20 ; niveau déjà couronné : +3 par série réussie (compteur prog[cle+'_r'+k]) ; série perdue : −1 ; jamais sous 0 ; duel gagné : +15 (compteur prog.dv), sauf victoire sur abandon de l'adversaire (prog.dva) ; duel abandonné : −10 (prog.dab). Calculé à partir de la progression enregistrée : rien de plus à stocker. */
+const NBQ={}, PTS_DUEL=15, PTS_ABANDON=10;
 const nbQ=(c,e,k)=>NBQ[c.id+'.'+e.id+k]||(NBQ[c.id+'.'+e.id+k]=questions(e,e.niveaux[k]).length);
 function points(P,E){
   let s=0;
   COMPETENCES.forEach(c=>c.exos.forEach(e=>{ const cle=c.id+'.'+e.id, mv=masqueV(P,cle,e.niveaux.length);
     for(let k=0;k<e.niveaux.length;k++) if(mv>>k&1){ const roi=(P[cle+'_c']||0)>>k&1, b=bits(P[cle+'_q'+k]||0);          // niveau couronné : on garde le nombre de questions cochées à l'époque, même si le niveau a été raccourci depuis
       s+=10+Math.max(0,(roi? b : Math.min(b,nbQ(c,e,k)))-5)+(roi? 20+3*(P[cle+'_r'+k]||0) : 0); } }));
-  return Math.max(0,s-Object.values(E||{}).reduce((a,b)=>a+(+b||0),0));
+  return Math.max(0,s-Object.values(E||{}).reduce((a,b)=>a+(+b||0),0)+PTS_DUEL*Math.max(0,(P.dv||0)-(P.dva||0))-PTS_ABANDON*(P.dab||0));   // duel gagné : +15, sauf si l'adversaire a abandonné (prog.dva) ; duel abandonné : −10 (prog.dab)
 }
 function bilan(P,E){                                             // niveaux validés, couronnes, échecs (affichés dans le classement)
   let niv=0, cour=0;
@@ -4316,8 +4377,8 @@ const ptsTxt=n=>n+' point'+(n>1?'s':'');
 /* ---------- badges (honorifiques, privés : ni points, ni classement, ni suivi) ----------
    Acquis = bits de prog.bdg0 (badges 0 à 29) et prog.bdg1 (30 à 59), fusion par OU. Les numéros ne doivent jamais changer.
    Compteurs associés dans prog : <exercice>_e<niveau> (échecs sur ce niveau), str / strM (séries réussies d'affilée, record),
-   jr / jn / jM (dernier jour joué, jours d'affilée, record). */
-const FAM={prog:'Progression',cour:'Couronnes',sf:'Sans faute',pers:'Persévérance',pts:'Points',q:'Questions',reg:'Régularité',noel:'Calendrier de l’Avent'};
+   jr / jn / jM (dernier jour joué, jours d'affilée, record), dj / dv / ds / dsM (duels joués, gagnés, gagnés d'affilée, record), dva / dab (victoires sur abandon de l'adversaire, duels abandonnés). */
+const FAM={prog:'Progression',cour:'Couronnes',sf:'Sans faute',pers:'Persévérance',pts:'Points',q:'Questions',reg:'Régularité',noel:'Calendrier de l’Avent',duel:'Duels'};
 const BADGES=(()=>{
   const L=[
    [0,'prog','Premier pas','Valider 1 niveau',e=>e.niv>=1],[1,'prog','Lancé','Valider 10 niveaux',e=>e.niv>=10],[2,'prog','En route','Valider 25 niveaux',e=>e.niv>=25],[3,'prog','Marathonien','Valider 50 niveaux',e=>e.niv>=50],
@@ -4334,16 +4395,19 @@ const BADGES=(()=>{
    [30,'pts','100 points','Atteindre 100 points',e=>e.pts>=100],[31,'pts','500 points','Atteindre 500 points',e=>e.pts>=500],[32,'pts','1000 points','Atteindre 1000 points',e=>e.pts>=1000],[33,'pts','2000 points','Atteindre 2000 points',e=>e.pts>=2000],
    [34,'q','100 questions','Réussir 100 questions différentes',e=>e.q>=100],[35,'q','500 questions','Réussir 500 questions différentes',e=>e.q>=500],[36,'q','1000 questions','Réussir 1000 questions différentes',e=>e.q>=1000],
    [37,'reg','3 jours de suite','Jouer 3 jours d’affilée',e=>e.jM>=3],[38,'reg','7 jours de suite','Jouer 7 jours d’affilée',e=>e.jM>=7],
-   [39,'noel','Premier Schoko-Bons','Trouver le code d’une case du calendrier',e=>e.av>=1],[40,'noel','Lutin studieux','Trouver le code de 10 cases du calendrier',e=>e.av>=10],[41,'noel','Père Noël','Trouver le code de 20 cases du calendrier',e=>e.av>=20]
+   [39,'noel','Premier Schoko-Bons','Trouver le code d’une case du calendrier',e=>e.av>=1],[40,'noel','Lutin studieux','Trouver le code de 10 cases du calendrier',e=>e.av>=10],[41,'noel','Père Noël','Trouver le code de 20 cases du calendrier',e=>e.av>=20],
+   [42,'duel','Premier duel','Jouer 1 duel',e=>e.dj>=1],[43,'duel','Première victoire','Gagner 1 duel',e=>e.dv>=1],[44,'duel','Duelliste','Gagner 5 duels',e=>e.dv>=5],[45,'duel','Fine lame','Gagner 20 duels',e=>e.dv>=20],[46,'duel','Maître de l’arène','Gagner 50 duels',e=>e.dv>=50],
+   [47,'duel','Sur sa lancée','Gagner 3 duels d’affilée',e=>e.dsM>=3],[48,'duel','Imbattable','Gagner 5 duels d’affilée',e=>e.dsM>=5],
+   [49,'duel','Sans partage','Gagner un duel sans que l’adversaire marque un point',null],[50,'duel','Éclair','Marquer un point en moins de 3 secondes',null],[51,'duel','Question décisive','Gagner un duel à la question décisive',null]
   ]).map(([i,f,n,d,t])=>({i,f,n,d,t}));
 });
 const EMO={0:'👣',1:'🚀',2:'🧭',3:'🏃',4:'✅',5:'📘',6:'🏆',7:'🧪',8:'⚙️',9:'🔥',10:'⚡',11:'💧',12:'🧲',13:'🌊',
   14:'👑',15:'💎',16:'🏰',17:'🦁',18:'🎖️',19:'🎯',20:'🌟',21:'✨',22:'💫',23:'☄️',24:'🩹',25:'🐂',26:'🛡️',27:'🗿',28:'💪',
-  30:'🥉',31:'🥈',32:'🥇',33:'💰',34:'❓',35:'🧠',36:'🎓',37:'📅',38:'🗓️',39:'🍫',40:'🎄',41:'🎅'};
+  30:'🥉',31:'🥈',32:'🥇',33:'💰',34:'❓',35:'🧠',36:'🎓',37:'📅',38:'🗓️',39:'🍫',40:'🎄',41:'🎅',42:'⚔️',43:'🤺',44:'🥊',45:'🗡️',46:'🏟️',47:'🏹',48:'🐉',49:'🧹',50:'⏱️',51:'⚖️'};
 const aBadge=i=>!!((prog['bdg'+(i<30?0:1)]||0)>>(i<30?i:i-30)&1);
 const donneBadge=i=>{ const k='bdg'+(i<30?0:1); prog[k]=(prog[k]||0)|(1<<(i<30?i:i-30)); };
 function etatBadges(){                                          // tout ce qui se déduit de la progression enregistrée
-  const e={niv:0,tot:0,cour:0,q:0,exoV:false,exoC:false,compV:false,themes:[],ech:Object.values(echecs).reduce((a,b)=>a+(+b||0),0),pts:points(prog,echecs),strM:prog.strM||0,jM:prog.jM||0};
+  const e={niv:0,tot:0,cour:0,q:0,exoV:false,exoC:false,compV:false,themes:[],ech:Object.values(echecs).reduce((a,b)=>a+(+b||0),0),pts:points(prog,echecs),strM:prog.strM||0,jM:prog.jM||0,dj:prog.dj||0,dv:prog.dv||0,dsM:prog.dsM||0};
   const th=THEMES.map(()=>({n:0,v:0}));
   COMPETENCES.forEach(c=>{ let tout=true; c.exos.forEach(x=>{ const cle=c.id+'.'+x.id, n=x.niveaux.length, mv=masqueV(prog,cle,n), v=bits(mv), co=bits((prog[cle+'_c']||0)&mv);
       e.niv+=v; e.tot+=n; e.cour+=co; if(v===n) e.exoV=true; else tout=false; if(co===n) e.exoC=true;
@@ -4372,8 +4436,9 @@ function annonceBadges(l){                                      // bandeau en ha
   $('toastB').innerHTML='<b>'+(l.length>1? l.length+' nouveaux badges' : 'Nouveau badge')+'</b><span>'+(l.length>3? l.slice(0,3).map(b=>b.n).join(' · ')+' …' : l.map(b=>b.n).join(' · '))+'</span>';
   $('toastB').classList.add('vu'); clearTimeout(minutB); minutB=setTimeout(()=>$('toastB').classList.remove('vu'),4500);
 }
+const badgesVus=()=>listeBadges().filter(b=>(b.f!=='noel'||enATS())&&(b.f!=='duel'||EN_LIGNE));   // badges du calendrier : classe ATS seulement ; badges des duels : version avec comptes
 function ecranBadges(){
-  const L=listeBadges().filter(b=>b.f!=='noel'||enATS()), n=L.filter(b=>aBadge(b.i)).length; let h='';   // badges du calendrier : classe ATS seulement
+  const L=badgesVus(), n=L.filter(b=>aBadge(b.i)).length; let h='';   // badges du calendrier : classe ATS seulement
   Object.keys(FAM).forEach(f=>{ const G=L.filter(b=>b.f===f); if(!G.length) return;
     h+='<h3 class="bf">'+FAM[f]+'<small>'+G.filter(b=>aBadge(b.i)).length+' / '+G.length+'</small></h3><div class="bgrille">'+G.map(b=>badgeH(b,aBadge(b.i))).join('')+'</div>'; });
   $('bCompte').textContent=n+' / '+L.length; $('bListe').innerHTML=h; montre('badgesE');
@@ -4382,12 +4447,15 @@ function ecranBadges(){
 const THEMES=[['Chimie','C'],['Mécanique','M'],['Thermodynamique','TH'],['Électricité','EL'],['Mécanique des fluides','F'],['Électromagnétisme','E'],['Ondes','ON']];
 const THEMES_=THEMES;
 const themeDe=comp=>THEMES.findIndex(t=>t[1]===comp.code.replace(/\d+$/,''));
-let theme=-1;
+let theme=-1, vue='menu';                                     // vue : 'menu' (accueil : les grands boutons) ou 'solo' (entraînement seul : thématiques et chapitres)
 const chapOuverts=new Set();                                   // chapitres dépliés dans la page d'une thématique (repliés par défaut)
 function accueil(){
-  let h='';
-  if(theme<0){
-    h+='<div class="themes">';
+  let h=''; const menu=vue==='menu';
+  if(menu){ let tot=0, f=0; COMPETENCES.forEach(c=>c.exos.forEach(e=>{ tot+=e.niveaux.length; f+=bits(masqueV(prog,c.id+'.'+e.id,e.niveaux.length)); }));
+    const L=badgesVus(); $('mSoloT').textContent=f+' / '+tot+' niveaux validés'; $('mBadgesT').textContent=L.filter(b=>aBadge(b.i)).length+' / '+L.length+' obtenus';
+    const dv=prog.dv||0; $('mDuelT').textContent= dv? dv+' duel'+(dv>1?'s':'')+' gagné'+(dv>1?'s':'') : 'Affronte un camarade de ta classe';
+  }else if(theme<0){
+    h+='<button class="retourT" id="retourM">← Accueil</button><h2 class="titreT">Entraînement seul</h2><div class="themes">';
     THEMES.forEach(([nom],i)=>{
       const cs=COMPETENCES.filter(c=>themeDe(c)===i); let tot=0, f=0;
       cs.forEach(c=>c.exos.forEach(e=>{ tot+=e.niveaux.length; f+=bits(masqueV(prog,c.id+'.'+e.id,e.niveaux.length)); }));
@@ -4397,7 +4465,7 @@ function accueil(){
     h+='</div>';
   }else h+='<button class="retourT" id="retourT">← Thématiques</button><h2 class="titreT">'+THEMES[theme][0]+'</h2>';
   COMPETENCES.forEach((comp,a)=>{
-    if(themeDe(comp)!==theme) return;
+    if(menu||themeDe(comp)!==theme) return;
     const seul=COMPETENCES.filter(c=>themeDe(c)===theme).length===1, ouv=seul||chapOuverts.has(comp.id); let cT=0, cF=0;      // un seul chapitre dans la thématique : déjà déplié
     comp.exos.forEach(e=>{ cT+=e.niveaux.length; cF+=bits(masqueV(prog,comp.id+'.'+e.id,e.niveaux.length)); });
     h+='<div class="bloc comp'+(ouv?' ouvert':'')+'"><button type="button" class="entete" data-c="'+comp.id+'" aria-expanded="'+ouv+'"><span class="code">'+comp.code+'</span><span class="ct">'+comp.titre+'</span><span class="cp">'+cF+' / '+cT+'</span><span class="chev" aria-hidden="true"></span></button><div class="corps">';
@@ -4415,23 +4483,23 @@ function accueil(){
   });
   $('competences').innerHTML=h;
   const mp=points(prog,echecs); $('mesPts').textContent=mp; $('mesPtsL').textContent='point'+(mp>1?'s':'');
-  $('classB').style.display=EN_LIGNE&&session?'block':'none';
-  $('outilsProf').style.display=EN_LIGNE&&session&&estProf(session.email)?'block':'none'; $('bandF').style.display='none'; $('bandM').textContent='';
+  $('classB').style.display=EN_LIGNE&&session?'grid':'none'; $('mDuel').style.display=EN_LIGNE&&session?'grid':'none';
+  $('mGestion').style.display=EN_LIGNE&&session&&estProf(session.email)?'grid':'none';       // les outils du professeur ont leur écran (« Gestion professeur »)
+  $('menuP').style.display=menu?'grid':'none'; document.querySelector('#accueil .points').style.display=menu?'flex':'none'; $('pied').style.display=menu?'':'none';
   montreBandeau(); montrePodium();
-  $('aventB').style.display=theme<0&&avVisible()?'block':'none';
-  $('compte').style.display=EN_LIGNE?'flex':'none';
+  $('aventB').style.display=menu&&avVisible()?'block':'none';
+  $('compte').style.display=EN_LIGNE&&menu?'flex':'none';
   $('renomF').style.display='none';
   if(EN_LIGNE&&session){ $('qui').textContent=session.nom||session.email; $('maClasse').textContent= session.cnom&&!session.sansClasses? 'Classe : '+nomClasse() : ''; }
   $('profB').style.display=EN_LIGNE&&session&&!estProf()&&!session.sansClasses?'inline':'none';
   $('confL').style.display=EN_LIGNE?'inline':'none'; $('supB').style.display=EN_LIGNE&&session&&!estAdmin(session.email)?'inline':'none';
-  if(EN_LIGNE&&session&&estProf()){ $('clInfo').innerHTML='Classe : <b>'+(nomClasse()||'—').replace(/</g,'&lt;')+'</b> · code à donner aux élèves : '+(session.ccode?'<b class="codeC">'+session.ccode+'</b>':'<b>aucun</b> (les nouveaux élèves ne peuvent pas s’inscrire dans la classe)');
-    $('clF').style.display='none'; $('cleF').style.display='none'; $('cleB').style.display=estAdmin(session.email)?'block':'none'; }
   $('raz').style.display=EN_LIGNE?'none':'inline';
   $('raz').textContent=RAZ;
   montre('accueil');
 }
 $('competences').addEventListener('click',ev=>{
   const t=ev.target.closest('.theme'); if(t&&!t.disabled){ theme=+t.dataset.t; accueil(); return; }
+  if(ev.target.closest('#retourM')){ vue='menu'; accueil(); return; }
   if(ev.target.closest('.retourT')){ theme=-1; accueil(); return; }
   const en=ev.target.closest('.comp .entete'); if(en){ const o=!en.parentNode.classList.contains('ouvert'); en.parentNode.classList.toggle('ouvert',o); en.setAttribute('aria-expanded',o);
     if(o) chapOuverts.add(en.dataset.c); else chapOuverts.delete(en.dataset.c); return; }
@@ -4450,6 +4518,7 @@ function lancer(a,b,k){
   partie={a,b,k,comp,exo,niv,deja,total:S.total,items:S.items,n:0};
   essais[ce]=(essais[ce]||0)+1;
   $('ou').innerHTML='<span class="ouL"><span>'+comp.code+' · '+exo.titre+'</span>'+(deja&&!couronne(ce,k)?'<span class="ouC">'+COURONNE+bits(cochees(ce,k))+' / '+S.total+'</span>':'')+'</span><b>Niveau '+(k+1)+' · '+niv.nom+'</b>';
+  $('dScore').style.display='none'; $('dEtat').style.display='none'; $('pas').style.display=''; $('suite').disabled=false;
   montre('jeu'); poser();
 }
 function poser(){
@@ -4457,7 +4526,10 @@ function poser(){
   $('pas').className='pas'+(p.items.length>5?' long':'');
   $('pas').innerHTML= p.items.length>5? '<span class="jauge"><i style="width:'+(100*p.n/p.items.length)+'%"></i></span><b>'+(p.n+1)+' / '+p.items.length+'</b>'
     : p.items.map((_,j)=>'<span class="'+(j<p.n?'ok':j===p.n?'ici':'')+'"></span>').join('');
-  let opts;
+  afficheQ(it);
+}
+function afficheQ(it){                                          // schéma, énoncé, question et réponses (jeu seul et duel)
+  const sp=it.c.sp; let opts;
   if(sp){
     $('schema').innerHTML=sp.dessin(); $('enonce').innerHTML=sp.enonce(); $('question').innerHTML=sp.question(); opts=sp.choix();
   }else{
@@ -4474,6 +4546,7 @@ function poser(){
 }
 $('reponses').addEventListener('click',ev=>{
   const b=ev.target.closest('.rep'); if(!b||b.disabled) return;
+  if(enDuel()){ duelReponse(b); return; }
   const p=partie, it=p.items[p.n], juste=b.dataset.ok==='1';
   document.querySelectorAll('.rep').forEach(r=>{
     r.disabled=true;
@@ -4482,24 +4555,28 @@ $('reponses').addEventListener('click',ev=>{
   p.juste=juste;
   $('retourq').className='bloc retourq vu '+(juste?'bon':'mauvais');
   $('verdict').textContent=juste?'Exact':'Erreur : niveau à recommencer';
-  if(it.c.sp){ const j=it.c.sp.preuve(); if(it.c.sp.solution) $('schema').innerHTML=it.c.sp.solution(); $('expli').innerHTML=j.et.map(e=>'<span class="etape">'+e+'.</span>').join('')+'<span class="etape res">⟹ '+j.fin+'</span>'; }
-  else{
-    const j=preuve(it.c,it.q,it.inst,it.don), sup=j? j.qs.filter(k=>!(it.don||[]).includes(k)) : [];
-    $('expli').innerHTML= j? j.h+(sup.length?'<span class="legende">Les grandeurs utilisées sont fléchées en <b>bleu</b> sur le schéma.</span>':'') : explication(it.c,it.q,it.inst,p.exo.id);
-    if(sup.length) $('schema').innerHTML=dessiner(it.c,[it.q].concat(it.don||[],sup));
-  }
+  afficheSol(it,p.exo.id);
   if(!juste){ const ce=p.comp.id+'.'+p.exo.id, av=points(prog,echecs); echecs[ce]=(echecs[ce]||0)+1; prog[ce+'_e'+p.k]=(prog[ce+'_e'+p.k]||0)+1; prog.str=0; jourJoue(); const nvB=badgesNouveaux(); sauve(); if(points(prog,echecs)<av) $('verdict').textContent+=' (−1 point)'; annonceBadges(nvB); }
   $('suite').textContent= !juste?'Recommencer le niveau': (p.n===p.items.length-1?'Terminer le niveau':'Question suivante');
   if(juste){ if(p.items.length>5) $('pas').querySelector('i').style.width=(100*(p.n+1)/p.items.length)+'%'; else $('pas').children[p.n].className='ok'; }
   setTimeout(()=>$('suite').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
 });
+function afficheSol(it,exoId){                                  // justification (et schéma complété) sous la question
+  if(it.c.sp){ const j=it.c.sp.preuve(); if(it.c.sp.solution) $('schema').innerHTML=it.c.sp.solution(); $('expli').innerHTML=j.et.map(e=>'<span class="etape">'+e+'.</span>').join('')+'<span class="etape res">⟹ '+j.fin+'</span>'; }
+  else{
+    const j=preuve(it.c,it.q,it.inst,it.don), sup=j? j.qs.filter(k=>!(it.don||[]).includes(k)) : [];
+    $('expli').innerHTML= j? j.h+(sup.length?'<span class="legende">Les grandeurs utilisées sont fléchées en <b>bleu</b> sur le schéma.</span>':'') : explication(it.c,it.q,it.inst,exoId);
+    if(sup.length) $('schema').innerHTML=dessiner(it.c,[it.q].concat(it.don||[],sup));
+  }
+}
 $('suite').addEventListener('click',()=>{
+  if(enDuel()){ duelSuite(); return; }
   const p=partie;
   if(!p.juste){ lancer(p.a,p.b,p.k); return; }
   if(++p.n<p.items.length){ poser(); window.scrollTo(0,0); return; }
   gagne();
 });
-$('menu').addEventListener('click',accueil);
+$('menu').addEventListener('click',()=>{ if(enDuel()) duelQuitte(); else accueil(); });
 $('finMenu').addEventListener('click',()=>{ accueil(); litPodium(); });
 
 function gagne(){
@@ -4562,7 +4639,7 @@ $('cOubli').addEventListener('click',async ()=>{
   const email=$('cEmail').value.trim(); if(!email){ dit('Saisir d\u2019abord l\u2019adresse e-mail.'); return; }
   try{ await motDePasseOublie(email); dit('Un e-mail de réinitialisation vient d\u2019être envoyé.',true); }catch(e){ dit(e.message); }
 });
-function sort(){ theme=-1; deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ localStorage.removeItem(B.cle); }catch(e){} }); modeCreer=false; $('cNom').value=''; $('cMdp').value=''; ecranConnexion(); }
+function sort(){ theme=-1; vue='menu'; duelStop(); deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ localStorage.removeItem(B.cle); }catch(e){} }); modeCreer=false; $('cNom').value=''; $('cMdp').value=''; ecranConnexion(); }
 $('sortir').addEventListener('click',sort);
 /* écran de chargement : la pomme « 5/5 » et une flèche qui tourne autour. L'accueil n'est montré qu'une fois tout arrivé
    (progression, bandeau, podium), pour qu'il ne se redessine pas sous les yeux de l'élève ; 6 s d'attente au plus. */
@@ -4596,9 +4673,19 @@ $('prF').addEventListener('submit',async ev=>{ ev.preventDefault(); $('prOk').di
   try{ await devientProf($('prCle').value,$('prNom').value,$('prEtab').value,$('prCode').value); $('prCle').value=''; BANDEAUX.forEach(B=>{ B.txt=''; }); podium=null; await entre(); await arrive(); }
   catch(e){ ditE('prMsg',e.message); }
   $('prOk').disabled=false; });
+/* « Gestion professeur » : les outils du professeur (classe, code professeur, suivi, bandeau), sur leur propre écran */
+function gestion(){
+  if(!(EN_LIGNE&&session&&estProf())) return accueil();
+  $('clInfo').innerHTML='Classe : <b>'+(nomClasse()||'—').replace(/</g,'&lt;')+'</b> · code à donner aux élèves : '+(session.ccode?'<b class="codeC">'+session.ccode+'</b>':'<b>aucun</b> (les nouveaux élèves ne peuvent pas s’inscrire dans la classe)');
+  $('clF').style.display='none'; $('cleF').style.display='none'; $('cleB').style.display=estAdmin(session.email)?'block':'none'; $('bandF').style.display='none'; ditE('bandM','');
+  montre('gestionE');
+}
+$('mGestion').addEventListener('click',gestion);
+$('geRetour').addEventListener('click',accueil);
+$('mSolo').addEventListener('click',()=>{ vue='solo'; theme=-1; accueil(); });
 $('clB').addEventListener('click',()=>{ const o=$('clF').style.display==='none'; $('clF').style.display=o?'flex':'none'; $('cleF').style.display='none'; if(o){ $('clNom').value=session.cnom||''; $('clEtab').value=session.cetab||''; $('clCode').value=session.ccode||''; $('clNom').focus(); } });
 $('clF').addEventListener('submit',async ev=>{ ev.preventDefault();
-  try{ await fixeClasse($('clNom').value,$('clEtab').value,$('clCode').value); accueil(); ditE('bandM','Classe enregistrée. Code à donner aux élèves : '+session.ccode,true); }
+  try{ await fixeClasse($('clNom').value,$('clEtab').value,$('clCode').value); gestion(); ditE('bandM','Classe enregistrée. Code à donner aux élèves : '+session.ccode,true); }
   catch(e){ ditE('bandM',e.message); } });
 /* les élèves d'avant les classes sont inscrits en ATS automatiquement quand l'administrateur ouvre le jeu (sans bouton) ;
    une fois que tous le sont, ce n'est plus refait sur cet appareil */
@@ -4627,7 +4714,7 @@ $('sTable').addEventListener('click',async ev=>{
     suivi();
   }catch(e){ b.disabled=false; b.classList.remove('arme'); delete b.dataset.arme; b.textContent= e.code===403?'Refusé (règles)':'Erreur'; }
 });
-$('sRetour').addEventListener('click',accueil);
+$('sRetour').addEventListener('click',gestion);
 $('sMaj').addEventListener('click',suivi);
 async function suivi(){
   montre('suiviE'); $('sTable').innerHTML=CHARGE_H();
@@ -4689,7 +4776,7 @@ function podiumGarde(){ try{ podium=JSON.parse(localStorage.getItem(cleP_()))||n
 const triC=l=>l.slice().sort((a,b)=>b.pts-a.pts||a.nom.localeCompare(b.nom));
 function majPodium(l,m){ podium=triC(l.filter(e=>!m.has(e.id))).slice(0,3).map(e=>({id:e.id,nom:e.nom,pts:e.pts})); try{ localStorage.setItem(cleP_(),JSON.stringify(podium)); }catch(e){} montrePodium(); }
 function montrePodium(){
-  const vu=EN_LIGNE&&session&&theme<0&&podium&&podium.length>0;
+  const vu=EN_LIGNE&&session&&vue==='menu'&&podium&&podium.length>0;
   $('podium').style.display=vu?'block':'none'; if(!vu) return;
   let rang=0;
   $('podium').innerHTML='<span class="pt_">Classement · les 3 premiers</span>'+podium.map((e,i)=>{ if(!i||e.pts!==podium[i-1].pts) rang=i+1;
@@ -4780,7 +4867,7 @@ $('kRetour').addEventListener('click',accueil);
 const BANDEAUX=[{doc:'bandeau',el:'bandeau',b:'bandB',f:'bandF',i:'bandI',nom:'Bandeau'}];
 BANDEAUX.forEach(B=>{ B.cle=CLE+'_'+B.doc; B.txt=''; try{ B.txt=localStorage.getItem(B.cle)||''; }catch(e){} });
 function montreBandeau(){
-  BANDEAUX.forEach(B=>{ const vu=EN_LIGNE&&session&&theme<0&&!!B.txt, T=$(B.el+'T');
+  BANDEAUX.forEach(B=>{ const vu=EN_LIGNE&&session&&vue==='menu'&&!!B.txt, T=$(B.el+'T');
     $(B.el).style.display=vu?'flex':'none';
     if(vu&&T.textContent!==B.txt){ T.textContent=B.txt; T.style.animationDuration=Math.round(9+B.txt.length*0.16)+'s'; } });
 }
@@ -5010,6 +5097,248 @@ $('avGagnB').addEventListener('click',async()=>{               // professeur : u
     $('avGagn').innerHTML=h||'<p>Aucune case ouverte pour l’instant.</p>';
   }catch(e){ $('avGagn').innerHTML='<p>Impossible de lire les données : '+e.message+'</p>'; }
 });
+
+/* ---------- duels (04/12/2026) ----------
+   Deux élèves de la même classe s'affrontent, chacun sur son téléphone. Le créateur choisit les chapitres (ou en tire 3 au hasard) et reçoit
+   un code de 5 caractères ; l'adversaire saisit le code, voit les chapitres et accepte ou refuse. 10 questions : le plus rapide à répondre
+   juste marque ; si le premier se trompe, l'autre a tout son temps ; si les deux se trompent, personne ne marque. Égalité après 10 questions :
+   questions décisives. Une victoire : 15 points (prog.dv). Abandon (croix, deux appuis) : −10 points pour celui qui abandonne (prog.dab),
+   victoire sans points pour l'autre (prog.dva). Adversaire muet depuis 1 min 30 : l'autre peut terminer le duel (victoire par forfait, 15 points).
+   Un document par duel : <classe>/duels/<CODE>, tous les champs sont des chaînes. Chaque joueur n'écrit que ses champs (écritures avec updateMask) :
+     v (version des questions), a / an (créateur), b / bn (adversaire), ok (« 1 » accepté, « 0 » refusé), ch (chapitres), qs (questions tirées),
+     ra<k> / rb<k> : réponse à la question k = « temps en ms | 1 juste, 0 faux, p passé (l'autre a répondu juste avant) »,
+     pa<k> / pb<k> : prêt pour la question k, fa / fb : abandon, ca / cb : victoire réclamée (l'autre ne répond plus).
+   Le temps de réponse est mesuré sur chaque téléphone (durée entre l'affichage et l'appui) : la qualité de la connexion n'avantage personne.
+   Pas de connexion permanente (API REST) : le document est relu toutes les 1,5 s pendant une question.
+   Ménage : le document d'un duel est effacé par son créateur quand il crée le duel suivant (ou tout de suite s'il annule ou si l'adversaire refuse). */
+const D_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', D_NQ=10, D_SUP=10, D_FORFAIT=90000;
+let duel=null, dSig_='';
+const enDuel=()=>!!duel&&duel.phase==='jeu';
+const dChoisis=new Set();
+const dSig=()=>dSig_||(dSig_='1.'+COMPETENCES.reduce((s,c)=>s+c.exos.reduce((a,e)=>a+e.niveaux.reduce((b,nv)=>b+questions(e,nv).length,0),0),0));
+const dChemin=c=>RAC()+'duels/'+c;
+const dObj=d=>{ const o={}, f=(d&&d.fields)||{}; for(const k in f) if(f[k].stringValue!==undefined) o[k]=f[k].stringValue; o._t=d.updateTime||''; return o; };
+async function dLit(code){ return dObj(await lit(dChemin(code),await monJeton())); }
+async function dEcrit(code,champs,pre){                           // n'écrit que les champs donnés ; par défaut le document doit déjà exister
+  const t=await monJeton(), f={maj:{timestampValue:new Date().toISOString()}}; for(const k in champs) f[k]={stringValue:String(champs[k])};
+  return dObj(await appel(BASE()+dChemin(code)+'?'+Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&')+'&'+(pre||'currentDocument.exists=true'),{fields:f},{method:'PATCH',headers:enTete(t)}));
+}
+const dNom=()=>((session&&session.nom)||'Joueur').slice(0,60);
+const dErr=e=> e.code===403? 'Les duels ne sont pas encore activés pour cette classe (règles Firebase à publier).' : e.message;
+function duelTire(chaps){                                       // D_NQ + D_SUP questions, réparties entre les chapitres choisis
+  const P=melange(chaps.slice()).map(id=>{ const ci=COMPETENCES.findIndex(c=>c.id===id), l=[];
+    COMPETENCES[ci].exos.forEach((e,ei)=>e.niveaux.forEach((nv,k)=>questions(e,nv).forEach((_,j)=>l.push([ci,ei,k,j].join('.'))))); return melange(l); });
+  const out=[]; for(let i=0, vides=0; out.length<D_NQ+D_SUP&&vides<P.length; i++){ const p=P[i%P.length]; if(p.length){ out.push(p.pop()); vides=0; } else vides++; }
+  return out.join(';');
+}
+function duelItem(D,k){ const [ci,ei,nk,j]=D.qs.split(';')[k].split('.').map(Number), comp=COMPETENCES[ci], exo=comp.exos[ei]; return {comp,exo,it:questions(exo,exo.niveaux[nk])[j]}; }
+const dChapNoms=ch=>ch.split(',').map(id=>{ const c=COMPETENCES.find(c=>c.id===id); return c? '<b>'+c.code+'</b> '+c.titre : id; });
+/* qui marque à chaque question, score, fin : tout se déduit du document, donc identique sur les deux téléphones */
+function dPoint(D,k){ const x=D['ra'+k], y=D['rb'+k]; if(!x||!y) return null; const [tx,rx]=x.split('|'), [ty,ry]=y.split('|');
+  return rx==='1'&&ry==='1'? (+tx<+ty?'a':+ty<+tx?'b':'ab') : rx==='1'?'a' : ry==='1'?'b' : ''; }
+function dScore(D){ let a=0, b=0, fin=-1, n=0;
+  for(let k=0;k<D_NQ+D_SUP;k++){ const g=dPoint(D,k); if(g===null) break; n++; if(g.includes('a')) a++; if(g.includes('b')) b++; if(k>=D_NQ-1&&a!==b){ fin=k; break; } }
+  return {a,b,fin,n,nul:n===D_NQ+D_SUP&&a===b}; }
+function dIssue(D){                                             // {g : 'a', 'b', 'nul' ou '' (pas fini), motif}
+  if(D.fa) return {g:'b',motif:'abandon'}; if(D.fb) return {g:'a',motif:'abandon'};
+  if(D.ca) return {g:'a',motif:'forfait'}; if(D.cb) return {g:'b',motif:'forfait'};
+  const s=dScore(D); return s.fin>=0? {g:s.a>s.b?'a':'b',motif:'score'} : s.nul? {g:'nul',motif:'score'} : {g:'',motif:''}; }
+function duelStop(){ $('suite').disabled=false; if(duel){ clearTimeout(duel.timer); clearTimeout(duel.limT); clearInterval(duel.chrono); } duel=null; avEcran(false); }
+
+/* --- écran d'entrée : créer ou rejoindre --- */
+function ecranDuel(msg){
+  duelStop();
+  $('duCorps').innerHTML='<div class="bloc dbloc"><h2>Créer un duel</h2><p class="dtxt">Choisis les chapitres du duel. Ton adversaire les verra avant d’accepter.</p>'
+    +'<div class="dchaps" id="duChaps">'+COMPETENCES.map(c=>'<button type="button" class="dch" data-c="'+c.id+'" aria-pressed="'+dChoisis.has(c.id)+'"><b>'+c.code+'</b><span>'+c.titre+'</span></button>').join('')+'</div>'
+    +'<button class="gros second" id="duHasard" type="button">3 chapitres au hasard</button><button class="gros" id="duCreer" type="button">Créer le duel</button></div>'
+    +'<div class="bloc dbloc"><h2>Rejoindre un duel</h2><form class="renom" id="duF" style="display:flex"><input id="duI" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du duel" aria-label="Code du duel"><button class="gros" type="submit">Rejoindre</button></form></div>'
+    +'<p class="msg" id="duMsg"></p>'
+    +'<p class="note">10 questions. Le plus rapide à répondre juste marque le point. Si le premier se trompe, l’autre a tout son temps pour répondre. Si les deux se trompent, personne ne marque. En cas d’égalité : questions décisives. Duel gagné : '+PTS_DUEL+' points. Duel abandonné : −'+PTS_ABANDON+' points, et aucun point pour l’adversaire.</p>';
+  ditE('duMsg',msg||''); montre('duelE');
+}
+$('mDuel').addEventListener('click',()=>ecranDuel());
+$('duRetour').addEventListener('click',()=>{ if(duel&&duel.phase==='attente') duelAnnule(); else{ duelStop(); accueil(); } });
+$('duCorps').addEventListener('click',ev=>{
+  const c=ev.target.closest('.dch'); if(c){ const id=c.dataset.c; if(dChoisis.has(id)) dChoisis.delete(id); else dChoisis.add(id); c.setAttribute('aria-pressed',dChoisis.has(id)); return; }
+  const b=ev.target.closest('button'); if(!b||b.disabled) return;
+  if(b.id==='duHasard'){ dChoisis.clear(); melange(COMPETENCES.map(c=>c.id)).slice(0,3).forEach(id=>dChoisis.add(id));
+    document.querySelectorAll('#duChaps .dch').forEach(x=>x.setAttribute('aria-pressed',dChoisis.has(x.dataset.c))); return; }
+  if(b.id==='duCreer') duelCree(b);
+  else if(b.id==='duAnnule') duelAnnule();
+  else if(b.id==='duOui') duelAccepte(b,true);
+  else if(b.id==='duNon') duelAccepte(b,false);
+  else if(b.id==='duEncore') ecranDuel();
+  else if(b.id==='duMenu'){ accueil(); litPodium(); }
+});
+$('duCorps').addEventListener('submit',ev=>{ ev.preventDefault(); if(ev.target.id==='duF') duelRejoint(); });
+async function duelCree(b){
+  const chaps=COMPETENCES.map(c=>c.id).filter(id=>dChoisis.has(id)); if(!chaps.length){ ditE('duMsg','Choisis au moins un chapitre (ou « 3 chapitres au hasard »).'); return; }
+  b.disabled=true; ditE('duMsg','Création du duel…',true);
+  try{ let D=null, code='';
+    for(let essai=0;!D;essai++){ code=Array.from({length:5},()=>D_ALPHA[Math.floor(Math.random()*D_ALPHA.length)]).join('');
+      try{ D=await dEcrit(code,{v:dSig(),a:session.uid,an:dNom(),ch:chaps.join(','),qs:duelTire(chaps)},'currentDocument.exists=false'); }
+      catch(e){ if(e.code!==409||essai>3) throw e; } }                 // code déjà pris : on en tire un autre
+    const cleD=CLE+'_duel_'+session.uid; let vieux=''; try{ vieux=localStorage.getItem(cleD)||''; localStorage.setItem(cleD,code); }catch(e){}
+    if(/^[A-Z0-9]{5}$/.test(vieux)&&vieux!==code) monJeton().then(t=>efface(dChemin(vieux),t)).catch(()=>{});      // ménage : mon duel précédent
+    duel={code,role:'a',D,loc:{},phase:'attente',n:-1}; duelAttente(); duelBoucle();
+  }catch(e){ b.disabled=false; ditE('duMsg',dErr(e)); }
+}
+function duelAttente(){
+  const D=duel.D;
+  $('duCorps').innerHTML='<div class="bloc dbloc"><h2>Code du duel</h2><p class="dcode">'+duel.code+'</p><p class="dtxt">Donne ce code à ton adversaire : il le saisit dans « Duel », puis « Rejoindre un duel ».</p>'
+    +'<p class="dtxt">Chapitres : '+dChapNoms(D.ch).join(' · ')+'</p><p class="dtxt datt" id="duAtt" role="status">En attente de ton adversaire…</p><button class="gros second" id="duAnnule" type="button">Annuler le duel</button></div>';
+  montre('duelE');
+}
+async function duelAnnule(){ const d=duel; duelStop(); ecranDuel(); if(d){ try{ await efface(dChemin(d.code),await monJeton()); }catch(e){} } }
+let dVu=null;                                                   // duel lu par celui qui a saisi le code, en attendant sa décision
+async function duelRejoint(){
+  const code=$('duI').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length!==5){ ditE('duMsg','Le code d’un duel a 5 caractères.'); return; }
+  ditE('duMsg','Recherche du duel…',true);
+  try{ const D=await dLit(code);
+    if(D.a===session.uid){ ditE('duMsg','C’est ton propre duel : donne le code à ton adversaire.'); return; }
+    if(D.b||D.fa||D.fb||(D._t&&Date.now()-Date.parse(D._t)>3600000)){ ditE('duMsg','Ce duel n’est plus disponible.'); return; }
+    if(D.v!==dSig()){ ditE('duMsg','Vous n’avez pas la même version du jeu : fermez puis rouvrez le jeu tous les deux.'); return; }
+    dVu={code,D};
+    $('duCorps').innerHTML='<div class="bloc dbloc"><h2>'+echC(D.an)+' te propose un duel</h2><p class="dtxt">Chapitres :</p><ul class="dliste">'+dChapNoms(D.ch).map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+      +'<p class="dtxt">10 questions. Le duel commence dès que tu acceptes.</p><button class="gros" id="duOui" type="button">Accepter</button><button class="gros second" id="duNon" type="button">Refuser</button></div><p class="msg" id="duMsg"></p>';
+  }catch(e){ ditE('duMsg',e.code===404?'Code de duel inconnu.':dErr(e)); }
+}
+async function duelAccepte(b,oui){
+  const v=dVu; if(!v) return ecranDuel(); b.disabled=true;
+  try{ const D=await dEcrit(v.code,{b:session.uid,bn:dNom(),ok:oui?'1':'0'},'currentDocument.updateTime='+encodeURIComponent(v.D._t));
+    dVu=null; if(!oui) return ecranDuel();
+    duel={code:v.code,role:'b',D,loc:{},phase:'jeu',n:-1}; duelQuestion(0); duelBoucle();
+  }catch(e){ dVu=null; ecranDuel(oui? 'Ce duel n’est plus disponible.' : ''); }      // annulé ou pris par un autre entre-temps
+}
+
+/* --- déroulement --- */
+function duelBoucle(){                                          // relit le document du duel à intervalles réguliers
+  const d=duel; if(!d) return; clearTimeout(d.timer);
+  const pause= d.phase==='attente'? 2000 : (d.resolu&&!d.pret? 3000 : 1500);
+  d.timer=setTimeout(async()=>{ if(duel!==d) return;
+    if(!document.hidden){ try{ const D=await dLit(d.code); if(duel!==d) return; d.D=Object.assign(D,d.loc); d.coupe=0; }
+      catch(e){ if(duel!==d) return; if(e.code===404){ duelStop(); ecranDuel('Le duel a été annulé.'); return; } d.coupe=(d.coupe||0)+1; } }
+    duelMaj(); if(duel===d) duelBoucle(); },pause);
+}
+async function duelEnvoie(champs){                              // écrit mes champs ; en cas de coupure, recommence jusqu'à ce que ça passe
+  const d=duel; Object.assign(d.loc,champs); Object.assign(d.D,champs);
+  for(let essai=0;duel===d;essai++){
+    try{ const D=await dEcrit(d.code,champs); if(duel!==d) return; d.D=Object.assign(D,d.loc); d.coupe=0; duelMaj(); return; }
+    catch(e){ if(duel!==d) return; if(e.code===404){ duelStop(); ecranDuel('Le duel a été annulé.'); return; }
+      d.coupe=(d.coupe||0)+1; duelMaj(); await new Promise(r=>setTimeout(r,Math.min(1000+500*essai,4000))); } }
+}
+const dAutre=d=>d.role==='a'?'b':'a';
+const dNomAutre=d=>echC(d.D[dAutre(d)+'n']||'ton adversaire');
+const dSec=ms=>(Math.round(ms/100)/10).toFixed(1).replace('.',',')+' s';
+function dTete(){                                               // tableau de marque au-dessus de la question
+  const d=duel, s=dScore(d.D), me=d.role, ad=dAutre(d), k=d.n;
+  $('dScore').innerHTML='<span class="dq">'+(k<D_NQ? 'Question '+(k+1)+' / '+D_NQ : 'Question décisive')+'<i id="dChrono"></i></span>'
+    +'<span class="dl"><span class="dn">'+echC(d.D[me+'n'])+'</span><span class="ds">'+s[me]+' – '+s[ad]+'</span><span class="dn">'+dNomAutre(d)+'</span></span>';
+}
+const dEtat=(h,cls)=>{ const e=$('dEtat'); if(e.dataset.h!==h){ e.dataset.h=h; e.innerHTML=h; } e.className='detat'+(cls?' '+cls:''); e.style.display=h?'block':'none'; };
+function duelQuestion(k){
+  const d=duel, q=duelItem(d.D,k);
+  Object.assign(d,{phase:'jeu',n:k,q,resolu:false,repondu:false,pret:false,libre:false,arme:false,depuis:0,choix:null}); clearTimeout(d.limT); clearInterval(d.chrono);
+  $('pas').style.display='none'; $('dScore').style.display='flex'; dTete(); dEtat('');
+  $('ou').innerHTML='<span class="ouL"><span>'+q.comp.code+' · '+q.exo.titre+'</span></span>';
+  afficheQ(q.it); montre('jeu'); avEcran(true);
+  d.t0=performance.now();
+  d.chrono=setInterval(()=>{ const c=$('dChrono'); if(c&&duel===d&&!d.repondu) c.textContent=' · '+Math.floor((performance.now()-d.t0)/1000)+' s'; },500);
+  duelMaj();
+}
+function dFige(){ document.querySelectorAll('#reponses .rep').forEach(r=>{ r.disabled=true; }); }
+function duelReponse(b){                                        // j'ai appuyé sur une réponse
+  const d=duel; if(d.phase!=='jeu'||d.repondu||d.resolu) return;
+  d.repondu=true; clearTimeout(d.limT); d.depuis=Date.now();
+  const t=Math.max(1,Math.round(performance.now()-d.t0)), ok=b.dataset.ok==='1'; d.choix=b;
+  dFige(); b.classList.add(ok?'juste':'faux'); document.querySelectorAll('#reponses .rep').forEach(r=>{ if(r!==b) r.classList.add('eteint'); });
+  duelEnvoie({['r'+d.role+d.n]:t+'|'+(ok?1:0)});
+}
+function duelPasse(T){                                          // l'adversaire a répondu juste en T ms et j'ai eu le même temps que lui : la question est finie pour moi
+  const d=duel; if(!d||d.phase!=='jeu'||d.repondu||d.resolu) return;
+  d.repondu=true; d.depuis=Date.now(); dFige(); duelEnvoie({['r'+d.role+d.n]:T+'|p'});
+}
+function duelMaj(){                                             // fait avancer le duel d'après le dernier état connu du document
+  const d=duel; if(!d) return; const D=d.D, me=d.role, ad=dAutre(d), k=d.n, iss=dIssue(D);
+  if(iss.g&&iss.motif!=='score'){ duelFin(); return; }
+  if(d.phase==='attente'){
+    if(D.ok==='0'){ const n=echC(D.bn||'Ton adversaire'); duelStop(); monJeton().then(t=>efface(dChemin(d.code),t)).catch(()=>{}); ecranDuel(n+' a refusé le duel.'); }
+    else if(D.ok==='1'&&D.b) duelQuestion(0);
+    return;
+  }
+  if(d.phase!=='jeu') return;
+  const coupe=d.coupe>=3? '<br><small>Connexion difficile, nouvel essai…</small>' : '';
+  const attend=()=> d.depuis&&Date.now()-d.depuis>D_FORFAIT? '<br><button class="lien" id="dForfait" type="button">'+dNomAutre(d)+' ne répond plus : terminer le duel (victoire par forfait)</button>' : '';
+  const rm=D['r'+me+k], ra=D['r'+ad+k];
+  if(!d.resolu){
+    if(rm&&ra){ duelResout(); return; }
+    if(!d.repondu&&ra){ const [T,r]=ra.split('|');
+      if(r==='1'&&!d.arme){ d.arme=true; const reste=+T-(performance.now()-d.t0); if(reste<=0) duelPasse(+T); else d.limT=setTimeout(()=>duelPasse(+T),reste); }   // même durée pour les deux
+      else if(r==='0'&&!d.libre){ d.libre=true; clearInterval(d.chrono); const c=$('dChrono'); if(c) c.textContent=''; }
+    }
+    if(d.repondu) dEtat((d.choix&&d.choix.dataset.ok!=='1'&&!ra? 'Erreur. '+dNomAutre(d)+' a tout son temps pour répondre…' : 'En attente de '+dNomAutre(d)+'…')+attend()+coupe,'att');
+    else if(d.libre) dEtat('<b>Erreur de '+dNomAutre(d)+' :</b> tu as tout ton temps pour répondre.'+coupe,'libre');
+    else dEtat(coupe? coupe.slice(4) : '');
+  }else if(d.pret){
+    if(D['p'+ad+(k+1)]) duelQuestion(k+1);
+    else{ const a=attend(); dEtat(a? a.slice(4) : ''); }
+  }
+}
+$('dEtat').addEventListener('click',ev=>{ const d=duel; if(!d||!ev.target.closest('#dForfait')) return; ev.target.disabled=true; duelEnvoie({['c'+d.role]:'1'}); duelMaj(); });
+function duelResout(){                                          // les deux réponses sont connues : qui marque, bonne réponse, justification
+  const d=duel, D=d.D, me=d.role, ad=dAutre(d), k=d.n, g=dPoint(D,k); d.resolu=true; clearTimeout(d.limT); clearInterval(d.chrono);
+  const [tm,rm]=D['r'+me+k].split('|'), [ta,ra]=D['r'+ad+k].split('|'), moi=g.includes(me), lui=g.includes(ad);
+  document.querySelectorAll('#reponses .rep').forEach(r=>{ r.disabled=true; r.classList.remove('eteint');
+    if(r.dataset.ok==='1') r.classList.add('juste'); else if(r!==d.choix) r.classList.add('eteint'); });
+  if(moi&&rm==='1'&&+tm<3000) d.eclair=true;
+  const dit=(t,r)=> r==='1'? 'juste en '+dSec(+t) : r==='0'? 'faux en '+dSec(+t) : 'pas eu le temps de répondre';
+  $('retourq').className='bloc retourq vu '+(moi?'bon':lui?'mauvais':'nul');
+  $('verdict').innerHTML=(moi&&lui? 'Égalité parfaite : un point chacun' : moi? 'Point pour toi' : lui? 'Point pour '+dNomAutre(d) : 'Personne ne marque')
+    +'<small>Toi : '+dit(tm,rm)+' · '+dNomAutre(d)+' : '+dit(ta,ra)+'</small>';
+  afficheSol(d.q.it,d.q.exo.id); dTete(); dEtat('');
+  const s=dScore(D), fini=s.fin===k||s.nul;
+  $('suite').disabled=false; $('suite').textContent= fini? 'Voir le résultat' : k===D_NQ-1? 'Égalité : question décisive' : 'Question suivante';
+  setTimeout(()=>$('suite').scrollIntoView({block:'nearest',behavior:'smooth'}),60);
+}
+function duelSuite(){                                           // bouton sous la justification
+  const d=duel; if(!d.resolu||d.pret) return;
+  if(dIssue(d.D).g){ duelFin(); return; }
+  d.pret=true; d.depuis=Date.now(); $('suite').disabled=true; $('suite').textContent='En attente de '+(d.D[dAutre(d)+'n']||'ton adversaire')+'…';
+  duelEnvoie({['p'+d.role+(d.n+1)]:'1'});
+}
+let dQuitteArme=0;
+function duelQuitte(){                                          // croix pendant un duel : deux appuis pour abandonner (duel perdu)
+  const d=duel; if(!d) return accueil();
+  if(Date.now()-dQuitteArme>4000){ dQuitteArme=Date.now(); annonce('Abandonner le duel ?','Appuie encore sur la croix : duel perdu et −'+PTS_ABANDON+' points.'); return; }
+  dQuitteArme=0; duelEnvoie({['f'+d.role]:'1'}); duelMaj();    // l'état local suffit pour conclure tout de suite ; l'envoi continue en arrière-plan
+}
+function duelFin(){                                             // résultat, points, badges
+  const d=duel; if(!d||d.fini) return; d.fini=true;
+  const D=d.D, me=d.role, ad=dAutre(d), iss=dIssue(D), s=dScore(D), gagne=iss.g===me, perdu=iss.g===ad, avant=points(prog,echecs), evB=[];
+  const ev=i=>{ if(!aBadge(i)){ donneBadge(i); evB.push(listeBadges().find(b=>b.i===i)); } };
+  prog.dj=(prog.dj||0)+1;
+  if(iss.motif==='abandon'){ if(gagne) prog.dva=(prog.dva||0)+1; else prog.dab=(prog.dab||0)+1; }      // abandon : pas de points pour le vainqueur, −10 pour celui qui abandonne
+  if(gagne){ prog.dv=(prog.dv||0)+1; prog.ds=(prog.ds||0)+1; prog.dsM=Math.max(prog.dsM||0,prog.ds);
+    if(iss.motif==='score'){ if(s[ad]===0) ev(49); if(s.fin>=D_NQ) ev(51); } }
+  else if(perdu) prog.ds=0;
+  if(d.eclair) ev(50);
+  jourJoue(); const nvB=evB.concat(badgesNouveaux()); sauve();
+  const gain=points(prog,echecs)-avant, lui=dNomAutre(d);
+  const motif= iss.motif==='abandon'? (gagne? lui+' a abandonné le duel : victoire sans points.' : 'Tu as abandonné le duel.')
+    : iss.motif==='forfait'? (gagne? lui+' ne répondait plus : victoire par forfait.' : 'Tu ne répondais plus : '+lui+' a terminé le duel.')
+    : iss.g==='nul'? 'Toujours à égalité après '+D_SUP+' questions décisives.' : s.fin>=D_NQ? 'Duel décidé à la question décisive.' : '';
+  $('duCorps').innerHTML='<div class="fin dfin"><div class="tampon'+(gagne?'':' gris')+'">'+(gagne?'Victoire':perdu?'Défaite':'<small>Match</small>nul')+'</div>'
+    +'<p class="dres"><span class="dn">'+echC(D[me+'n'])+'</span><b>'+s[me]+' – '+s[ad]+'</b><span class="dn">'+lui+'</span></p>'
+    +(motif?'<p>'+motif+'</p>':'')
+    +(gain?'<p class="gain">'+(gain>0?'+':'−')+ptsTxt(Math.abs(gain))+' · total : '+ptsTxt(points(prog,echecs))+'</p>':'')
+    +(nvB.length? '<div class="finBadges"><p class="fbt">'+(nvB.length>1?'Nouveaux badges':'Nouveau badge')+'</p><div class="bgrille">'+nvB.map(b=>badgeH(b,true)).join('')+'</div></div>' : '')
+    +'<button class="gros" id="duEncore" type="button">Nouveau duel</button><button class="leger" id="duMenu" type="button">Retour à l’accueil</button></div>';
+  clearTimeout(d.timer); clearTimeout(d.limT); clearInterval(d.chrono); avEcran(false);
+  $('pas').style.display=''; $('dScore').style.display='none'; dEtat('');
+  setTimeout(()=>{ if(duel===d) duel=null; },15000); d.phase='fin';      // laisse le temps à un dernier envoi (abandon) d'aboutir
+  montre('duelE');
+}
+function annonce(titre,texte){ $('toastB').innerHTML='<b>'+titre+'</b><span>'+texte+'</span>'; $('toastB').classList.add('vu'); clearTimeout(minutB); minutB=setTimeout(()=>$('toastB').classList.remove('vu'),4000); }
 
 /* ---------- décor de Noël : du 1er au 25 décembre (ou adresse terminée par ?noel pour le voir avant) ---------- */
 (()=>{ const d=new Date(); if(!((d.getFullYear()===AVENT_AN&&d.getMonth()===11&&d.getDate()<=25)||/[?&]noel\b/.test(location.search)||!EN_LIGNE)) return;   // version de test sans comptes : décor toujours visible
