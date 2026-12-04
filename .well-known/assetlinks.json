@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "fr.physique_ats_coeffin.twa",
+        "sha256_cert_fingerprints": ["05:39:2A:78:C9:10:A9:01:82:F9:D9:8A:11:03:BB:DE:41:51:4E:36:F6:27:33:5F:39:A6:B8:7E:BE:25:A5:42"]
+      }
+    }]
