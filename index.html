@@ -428,8 +428,8 @@
   .gros.avent{background:#d8432f;color:#fff;border:none;box-shadow:none}
   .aide{background:var(--nuit2);color:#f5ecd9;border:none;box-shadow:none;border-radius:12px}
   .aide.ouvert{background:var(--ambre);color:#14213d}
-  .bandeau{background:var(--ambre);border:none;box-shadow:none;border-radius:14px}
-  .bandeau .bl{background:#0d1730;color:var(--ambre)}
+  .bandeau{background:var(--creme);border:none;box-shadow:none;border-radius:14px}
+  .bandeau .bl{background:var(--ambre);color:#14213d}
   .renom input{border:none;border-radius:12px;background:var(--creme)}
   .formu input{border:1.5px solid #cfc5ae;border-radius:10px}
   .formu input:focus,.renom input:focus{outline:3px solid var(--ambre);outline-offset:1px}
@@ -446,7 +446,7 @@
   .pas span{border:none;height:10px;border-radius:999px;background:#e6dcc6}
   .pas.long .jauge{border:none;height:10px;border-radius:999px;background:#e6dcc6}
   .enonce{border-left:3px solid var(--ambre)}
-  .question .q{background:linear-gradient(transparent 60%,#ffd98a 60%)}
+  .question .q{background:none;padding:0}                           /* plus de surlignage sous la grandeur demandée */
   .rep{background:#fff;border:2px solid var(--trait);border-radius:14px;box-shadow:none}
   .rep:not(:disabled):active{transform:scale(.98);box-shadow:none}
   .rep.juste,.rep.faux{box-shadow:none}
@@ -472,6 +472,15 @@
   .avc:disabled{background:var(--nuit2);border:none;color:#8795b8}
   .avchrono{border:none;border-radius:12px}
   .avchrono.urgent{color:#fff}
+  /* chapitres repliables dans la page d'une thématique */
+  .comp{padding:0;overflow:hidden}
+  .comp .entete{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:none;padding:15px 14px;font:inherit;color:inherit;cursor:pointer}
+  .comp .entete .ct{flex:1;min-width:0;font-size:1.1rem;font-weight:700;line-height:1.2}
+  .comp .entete .cp{flex:none;font-size:.85rem;font-weight:600;color:var(--gris);white-space:nowrap}
+  .comp .entete .chev{flex:none;width:9px;height:9px;border-right:2.5px solid #14213d;border-bottom:2.5px solid #14213d;transform:rotate(45deg);margin:0 4px 4px 2px;transition:transform .15s}
+  .comp.ouvert .entete .chev{transform:rotate(-135deg);margin:4px 4px 0 2px}
+  .comp .corps{display:none;padding:0 14px 4px;border-top:1.5px solid var(--trait)}
+  .comp.ouvert .corps{display:block}
 </style>
 </head>
 <body>
@@ -4294,6 +4303,7 @@ const THEMES=[['Chimie','C'],['Mécanique','M'],['Thermodynamique','TH'],['Élec
 const THEMES_=THEMES;
 const themeDe=comp=>THEMES.findIndex(t=>t[1]===comp.code.replace(/\d+$/,''));
 let theme=-1;
+const chapOuverts=new Set();                                   // chapitres dépliés dans la page d'une thématique (repliés par défaut)
 function accueil(){
   let h='';
   if(theme<0){
@@ -4308,7 +4318,9 @@ function accueil(){
   }else h+='<button class="retourT" id="retourT">← Thématiques</button><h2 class="titreT">'+THEMES[theme][0]+'</h2>';
   COMPETENCES.forEach((comp,a)=>{
     if(themeDe(comp)!==theme) return;
-    h+='<div class="bloc comp"><div class="entete"><span class="code">'+comp.code+'</span><h2>'+comp.titre+'</h2></div>';
+    const seul=COMPETENCES.filter(c=>themeDe(c)===theme).length===1, ouv=seul||chapOuverts.has(comp.id); let cT=0, cF=0;      // un seul chapitre dans la thématique : déjà déplié
+    comp.exos.forEach(e=>{ cT+=e.niveaux.length; cF+=bits(masqueV(prog,comp.id+'.'+e.id,e.niveaux.length)); });
+    h+='<div class="bloc comp'+(ouv?' ouvert':'')+'"><button type="button" class="entete" data-c="'+comp.id+'" aria-expanded="'+ouv+'"><span class="code">'+comp.code+'</span><span class="ct">'+comp.titre+'</span><span class="cp">'+cF+' / '+cT+'</span><span class="chev" aria-hidden="true"></span></button><div class="corps">';
     comp.exos.forEach((exo,b)=>{
       const n=exo.niveaux.length, mv=masqueV(prog,comp.id+'.'+exo.id,n), f=bits(mv);
       h+='<div class="exo"><div class="ligne"><h3>'+exo.titre+'</h3><span class="score">'+f+' / '+n+'</span></div><p>'+exo.desc+'</p><div class="liste">';
@@ -4319,7 +4331,7 @@ function accueil(){
       });
       h+='</div></div>';
     });
-    h+='</div>';
+    h+='</div></div>';
   });
   $('competences').innerHTML=h;
   const mp=points(prog,echecs); $('mesPts').textContent=mp; $('mesPtsL').textContent='point'+(mp>1?'s':'');
@@ -4340,6 +4352,8 @@ function accueil(){
 $('competences').addEventListener('click',ev=>{
   const t=ev.target.closest('.theme'); if(t&&!t.disabled){ theme=+t.dataset.t; accueil(); return; }
   if(ev.target.closest('.retourT')){ theme=-1; accueil(); return; }
+  const en=ev.target.closest('.comp .entete'); if(en){ const o=!en.parentNode.classList.contains('ouvert'); en.parentNode.classList.toggle('ouvert',o); en.setAttribute('aria-expanded',o);
+    if(o) chapOuverts.add(en.dataset.c); else chapOuverts.delete(en.dataset.c); return; }
   const b=ev.target.closest('.niv'); if(!b||b.disabled) return;
   lancer(+b.dataset.a,+b.dataset.b,+b.dataset.k);
 });
