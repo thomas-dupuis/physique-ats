@@ -389,7 +389,7 @@
      Fond bleu nuit, accents ambre, cartes crème arrondies sans bord épais ni ombre décalée.
      --encre et --gris valent « clair » sur le fond nuit et « foncé » à l'intérieur des surfaces claires.
      ===================================================================== */
-  :root{--nuit:#14213d;--nuit2:#1f2f52;--ambre:#fca311;--creme:#fff6e3;--trait:#e6dcc6;--jaune:#fca311;--marge:#fca311;--papier:#14213d}
+  :root{--nuit:#14213d;--nuit2:#2b3e6c;--ambre:#fca311;--creme:#fff6e3;--trait:#e6dcc6;--jaune:#fca311;--marge:#fca311;--papier:#14213d}
   html{background:var(--nuit)}
   body{background:var(--nuit);background-image:none;color:#f5ecd9;--encre:#f5ecd9;--gris:#aebad2}
   .page{padding-left:14px}
@@ -420,8 +420,11 @@
   .points .pts b{background:none;padding:0;color:var(--ambre);font-size:1.7rem}
   .gros{background:var(--ambre);color:#14213d;border:none;border-radius:14px}
   .gros:active{background:#e8930a}
-  .gros.second{background:transparent;color:var(--ambre);border:2px solid var(--ambre)}
-  .bloc .gros.second,#jeu .gros.second,#aventC .gros.second{color:#14213d;border-color:#14213d}
+  /* boutons secondaires : pleins (crème sur le fond nuit, nuit dans les cartes claires), plus de simple contour */
+  .gros.second{background:var(--creme);color:#14213d;border:none}
+  .gros.second:active{background:#eadfc6}
+  .bloc .gros.second,#jeu .gros.second,#aventC .gros.second{background:var(--nuit);color:#fff6e3}
+  .bloc .gros.second:active,#jeu .gros.second:active,#aventC .gros.second:active{background:#22335c}
   .gros.avent{background:#d8432f;color:#fff;border:none;box-shadow:none}
   .aide{background:var(--nuit2);color:#f5ecd9;border:none;box-shadow:none;border-radius:12px}
   .aide.ouvert{background:var(--ambre);color:#14213d}
@@ -458,7 +461,7 @@
   .rangs .sep{border-top:1.5px solid var(--trait)}
   .bf{border-bottom:1.5px solid #33456e}
   .bdg{background:var(--nuit2);border:none;border-radius:14px;color:#93a1c2}
-  .bdg .be{background:#2b3c66;border:none}
+  .bdg .be{background:#3a4f82;border:none}
   .bdg.ok{background:var(--creme);box-shadow:none}
   .bdg.ok .be{background:#ffe9bf;border:none;box-shadow:none}
   .toastB{background:var(--ambre);border:none;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
