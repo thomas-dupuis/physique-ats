@@ -553,6 +553,17 @@
   .dfin .dres .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-weight:600}
   .dfin .dres .dn:last-child{text-align:left}
   .dbloc>.gros{margin-top:10px}
+  .menuP .theme{grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+  .menuP .theme .mi{grid-row:1 / span 2;width:48px;height:48px;border-radius:14px;background:var(--nuit);color:var(--ambre);display:grid;place-items:center}
+  .menuP .theme .mi svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .menuP .theme .tn{grid-column:2;align-self:end}
+  .menuP .theme .tp{grid-column:2;align-self:start;margin-top:0}
+  #mGestion .mi{background:var(--ambre);color:var(--nuit)}
+  #duelsE .haut{position:relative;z-index:1}
+  #sdTable td.z{color:#9aa5b5}
+  #sdTable td.pos{font-weight:700}
+  #sdTable td.neg{color:var(--rouge);font-weight:700}
+  @media (min-width:700px){ #duelsE{width:min(94vw,1150px);margin-left:calc((100% - min(94vw,1150px))/2)} }
 </style>
 </head>
 <body>
@@ -587,11 +598,11 @@
     <div class="points"><span class="pts"><b id="mesPts">0</b> <span id="mesPtsL">points</span></span></div>
     <button class="gros avent" id="aventB" type="button" style="display:none">Calendrier de l’Avent</button>
     <div class="themes menuP" id="menuP">
-      <button class="theme" id="mGestion" type="button" style="display:none"><span class="tn">Gestion professeur</span><span class="tp">Classe, suivi des élèves, bandeau « Nouveau »</span></button>
-      <button class="theme" id="mSolo" type="button"><span class="tn">Entraînement seul</span><span class="tp" id="mSoloT"></span></button>
-      <button class="theme" id="mDuel" type="button" style="display:none"><span class="tn">Duel</span><span class="tp" id="mDuelT">Affronte un camarade de ta classe</span></button>
-      <button class="theme" id="classB" type="button" style="display:none"><span class="tn">Classement</span><span class="tp">Les points de la classe</span></button>
-      <button class="theme" id="badgesB" type="button"><span class="tn">Badges</span><span class="tp" id="mBadgesT"></span></button>
+      <button class="theme" id="mGestion" type="button" style="display:none"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span><span class="tn">Gestion professeur</span><span class="tp">Classe, suivi des élèves, bandeau « Nouveau »</span></button>
+      <button class="theme" id="mSolo" type="button"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.5 4.1l3.4 3.4L8.6 18.8 4 20z"/><path d="M14 6.6l3.4 3.4"/></svg></span><span class="tn">Entraînement seul</span><span class="tp" id="mSoloT"></span></button>
+      <button class="theme" id="mDuel" type="button" style="display:none"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3l11 11M12.5 16.5l5-5M15 14l4 4"/><path d="M20 3L9 14M6.500 11.5l5 5M9 14l-4 4"/><circle cx="20" cy="19" r="1"/><circle cx="4" cy="19" r="1"/></svg></span><span class="tn">Duel</span><span class="tp" id="mDuelT">Affronte un camarade de ta classe</span></button>
+      <button class="theme" id="classB" type="button" style="display:none"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20v-6h5v6M9 20V7h6v13M15 20v-9h5v9"/></svg></span><span class="tn">Classement</span><span class="tp">Les points de la classe</span></button>
+      <button class="theme" id="badgesB" type="button"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.500"/><path d="M8.500 3l3.500 6.500L15.500 3M6 3h12"/><path d="M12 12.800l.9 1.700 1.800.2-1.300 1.300.3 1.800-1.700-.9-1.700.9.3-1.800-1.300-1.300 1.800-.2z"/></svg></span><span class="tn">Badges</span><span class="tp" id="mBadgesT"></span></button>
     </div>
     <div id="competences"></div>
     <div class="pied" id="pied"><button class="lien" id="raz">Effacer ma progression</button><button class="lien" id="profB" type="button" style="display:none">Je suis professeur</button><a class="lien" id="confL" href="confidentialite.html" style="display:none">Confidentialité</a><button class="lien" id="supB" type="button" style="display:none">Supprimer mon compte</button></div>
@@ -660,6 +671,7 @@
       <button class="gros second" id="cleB" type="button" style="margin:0 0 12px;display:none">Code professeur (pour un collègue)</button>
       <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Code professeur (8 caractères au moins, lettres et chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
       <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
+      <button class="gros" id="suiviD" type="button" style="margin:0 0 10px">Suivi des duels</button>
       <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
       <form class="renom" id="bandF" style="display:none"><input id="bandI" type="text" maxlength="200" placeholder="Texte du bandeau (vide = pas de bandeau)" aria-label="Texte du bandeau"><button class="gros" type="submit">Publier</button></form>
       <p class="msg" id="bandM"></p>
@@ -674,6 +686,11 @@
   <section class="ecran" id="suiviE">
     <div class="haut"><button class="ferme" id="sRetour" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Suivi des élèves</h2><button class="lien" id="sMaj">Actualiser</button></div>
     <div class="bloc tableau" id="sTable"></div>
+  </section>
+
+  <section class="ecran" id="duelsE">
+    <div class="haut"><button class="ferme" id="sdRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Suivi des duels</h2><button class="lien" id="sdMaj" type="button">Actualiser</button></div>
+    <div class="bloc tableau" id="sdTable"></div>
   </section>
 
   <section class="ecran" id="badgesE">
@@ -5110,7 +5127,7 @@ $('avGagnB').addEventListener('click',async()=>{               // professeur : u
      pa<k> / pb<k> : prêt pour la question k, fa / fb : abandon, ca / cb : victoire réclamée (l'autre ne répond plus).
    Le temps de réponse est mesuré sur chaque téléphone (durée entre l'affichage et l'appui) : la qualité de la connexion n'avantage personne.
    Pas de connexion permanente (API REST) : le document est relu toutes les 1,5 s pendant une question.
-   Ménage : le document d'un duel est effacé par son créateur quand il crée le duel suivant (ou tout de suite s'il annule ou si l'adversaire refuse). */
+   Le document d'un duel accepté est conservé : le professeur en tire le « Suivi des duels ». Un duel annulé ou refusé est effacé par son créateur. */
 const D_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', D_NQ=10, D_SUP=10, D_FORFAIT=90000;
 let duel=null, dSig_='';
 const enDuel=()=>!!duel&&duel.phase==='jeu';
@@ -5178,8 +5195,6 @@ async function duelCree(b){
     for(let essai=0;!D;essai++){ code=Array.from({length:5},()=>D_ALPHA[Math.floor(Math.random()*D_ALPHA.length)]).join('');
       try{ D=await dEcrit(code,{v:dSig(),a:session.uid,an:dNom(),ch:chaps.join(','),qs:duelTire(chaps)},'currentDocument.exists=false'); }
       catch(e){ if(e.code!==409||essai>3) throw e; } }                 // code déjà pris : on en tire un autre
-    const cleD=CLE+'_duel_'+session.uid; let vieux=''; try{ vieux=localStorage.getItem(cleD)||''; localStorage.setItem(cleD,code); }catch(e){}
-    if(/^[A-Z0-9]{5}$/.test(vieux)&&vieux!==code) monJeton().then(t=>efface(dChemin(vieux),t)).catch(()=>{});      // ménage : mon duel précédent
     duel={code,role:'a',D,loc:{},phase:'attente',n:-1}; duelAttente(); duelBoucle();
   }catch(e){ b.disabled=false; ditE('duMsg',dErr(e)); }
 }
@@ -5338,6 +5353,31 @@ function duelFin(){                                             // résultat, po
   setTimeout(()=>{ if(duel===d) duel=null; },15000); d.phase='fin';      // laisse le temps à un dernier envoi (abandon) d'aboutir
   montre('duelE');
 }
+/* --- suivi des duels (professeur) : un tableau récapitulatif par élève, calculé à partir des documents des duels de la classe --- */
+async function listeDuels(){ const t=await monJeton(); let out=[], page='';
+  do{ const d=await appel(BASE()+RAC()+'duels?pageSize=300'+(page?'&pageToken='+page:''),null,{method:'GET',headers:{Authorization:'Bearer '+t}});
+    (d.documents||[]).forEach(x=>out.push(dObj(x))); page=d.nextPageToken||''; }while(page);
+  return out; }
+async function suiviDuels(){
+  montre('duelsE'); $('sdTable').innerHTML=CHARGE_H();
+  try{ const [el,du]=await Promise.all([listeEleves(),listeDuels()]), S={}; let finis=0, cours=0;
+    const de=(uid,nom)=>S[uid]||(S[uid]={nom:nom||'',n:0,v:0,d:0,nul:0,fg:0,fp:0,ab:0,va:0,ec:0});
+    el.forEach(e=>{ if(e.id!==session.uid) de(e.id,e.nom); });
+    du.forEach(D=>{ if(!D.a||!D.b||D.ok!=='1') return; const A=de(D.a,D.an), B=de(D.b,D.bn), iss=dIssue(D);
+      if(!A.nom) A.nom=D.an||''; if(!B.nom) B.nom=D.bn||'';
+      if(!iss.g){ A.ec++; B.ec++; cours++; return; }
+      finis++; A.n++; B.n++;
+      if(iss.g==='nul'){ A.nul++; B.nul++; return; }
+      const g=iss.g==='a'?A:B, p=iss.g==='a'?B:A; g.v++; p.d++;
+      if(iss.motif==='forfait'){ g.fg++; p.fp++; } else if(iss.motif==='abandon'){ g.va++; p.ab++; } });
+    const L=Object.values(S).sort((x,y)=>y.n-x.n||y.v-x.v||x.nom.localeCompare(y.nom)), c=(v,cl)=>'<td class="'+(v?cl||'':'z')+'">'+v+'</td>';
+    let h='<table><tr><th>Élève</th><th>Duels terminés</th><th>Victoires</th><th>Défaites</th><th>Nuls</th><th>Victoires par forfait</th><th>Défaites par forfait</th><th>Abandons</th><th>Victoires sur abandon</th><th>Inachevés</th><th>Points de duel</th></tr>';
+    L.forEach(x=>{ const pts=PTS_DUEL*(x.v-x.va)-PTS_ABANDON*x.ab;
+      h+='<tr><td class="g"><b>'+echC(x.nom||'?')+'</b></td>'+c(x.n,'pos')+c(x.v)+c(x.d)+c(x.nul)+c(x.fg)+c(x.fp)+c(x.ab,'neg')+c(x.va)+c(x.ec)+'<td class="'+(pts<0?'neg':pts?'pos':'z')+'">'+(pts<0?'−'+(-pts):pts)+'</td></tr>'; });
+    $('sdTable').innerHTML= L.length? h+'</table><p class="note">'+finis+' duel'+(finis>1?'s':'')+' terminé'+(finis>1?'s':'')+' dans la classe'+(cours?', '+cours+' inachevé'+(cours>1?'s':'')+' (en cours, ou quittés par les deux joueurs)':'')+'. « Victoires » et « Défaites » comprennent les forfaits et les abandons. Victoire par forfait : l’adversaire ne répondait plus depuis 1 min 30 ('+PTS_DUEL+' points). Abandon : croix pendant le duel (−'+PTS_ABANDON+' points) ; la victoire sur abandon ne rapporte pas de points. « Points de duel » : '+PTS_DUEL+' par victoire (sauf sur abandon), −'+PTS_ABANDON+' par abandon.</p>' : '<p>Aucun élève inscrit dans la classe pour l’instant.</p>';
+  }catch(e){ $('sdTable').innerHTML='<p>'+(e.code===403? 'Le suivi des duels n’est pas encore activé (règles Firebase à publier).' : 'Impossible de lire les données : '+e.message)+'</p>'; }
+}
+$('suiviD').addEventListener('click',suiviDuels); $('sdMaj').addEventListener('click',suiviDuels); $('sdRetour').addEventListener('click',gestion);
 function annonce(titre,texte){ $('toastB').innerHTML='<b>'+titre+'</b><span>'+texte+'</span>'; $('toastB').classList.add('vu'); clearTimeout(minutB); minutB=setTimeout(()=>$('toastB').classList.remove('vu'),4000); }
 
 /* ---------- décor de Noël : du 1er au 25 décembre (ou adresse terminée par ?noel pour le voir avant) ---------- */
