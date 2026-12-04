@@ -503,6 +503,13 @@
   @media (prefers-reduced-motion:reduce){ .chargeL svg{animation-duration:3s} }
   /* titres en Roboto Slab */
   h1,h2,h3,.theme .tn,.comp .entete .ct{font-family:var(--titre)}
+  .chargeP{display:flex;justify-content:center;padding:26px 0}
+  .chargeL.petit{width:112px;height:112px}
+  .chargeL.petit img{width:62px;height:62px;border-radius:14px}
+  .gros.danger{background:#d8432f;color:#fff}
+  .gros.danger:active{background:#b83523}
+  .pied{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
+  a.lien{display:inline-block}
 </style>
 </head>
 <body>
@@ -548,7 +555,7 @@
     </div>
     <button class="gros avent" id="aventB" type="button" style="display:none">Calendrier de l’Avent</button>
     <div id="competences"></div>
-    <div class="pied"><button class="lien" id="raz">Effacer ma progression</button><button class="lien" id="profB" type="button" style="display:none">Je suis professeur</button></div>
+    <div class="pied"><button class="lien" id="raz">Effacer ma progression</button><button class="lien" id="profB" type="button" style="display:none">Je suis professeur</button><a class="lien" id="confL" href="confidentialite.html" style="display:none">Confidentialité</a><button class="lien" id="supB" type="button" style="display:none">Supprimer mon compte</button></div>
   </section>
 
   <section class="ecran" id="connexion">
@@ -577,6 +584,17 @@
       <button class="gros" id="coOk" type="submit">Valider</button>
       <button class="leger" id="coProf" type="button">Je suis professeur</button>
       <button class="lien" id="coSortir" type="button">Se déconnecter</button>
+    </form>
+  </section>
+
+  <section class="ecran" id="supprE">
+    <div class="haut"><button class="ferme" id="suRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Supprimer mon compte</h2></div>
+    <form class="bloc formu" id="suF">
+      <p style="margin-top:0">Ton compte, ta progression, tes points, tes badges et ta ligne du classement seront <b>effacés tout de suite et définitivement</b>. Rien ne pourra être récupéré.</p>
+      <p id="suProf" style="display:none"><b>Compte professeur :</b> votre classe sera fermée. Vos élèves gardent leur compte et leur progression, mais plus personne ne pourra suivre leurs résultats.</p>
+      <label>Pour confirmer, saisis ton mot de passe<input id="suI" type="password" autocomplete="current-password" required></label>
+      <p class="msg" id="suMsg"></p>
+      <button class="gros danger" id="suOk" type="submit">Supprimer définitivement mon compte</button>
     </form>
   </section>
 
@@ -4218,6 +4236,19 @@ async function inscritAnciens(){                          // administrateur : do
     try{ await ecrit('comptes/'+e.id,{classe:'ATS',code:''},t); faits++; }catch(x){ throw x.code===403? new Error(REFUS) : x; } }
   return {faits,deja};
 }
+async function supprimeCompte(mdp){                       // l'utilisateur supprime lui-même son compte et toutes ses données, tout de suite
+  if(estAdmin(session.email)) throw new Error('Le compte administrateur ne se supprime pas depuis le jeu.');
+  let j; try{ j=await appel(ID+'signInWithPassword?key='+FIREBASE.apiKey,{email:session.email,password:mdp,returnSecureToken:true}); }
+  catch(e){ throw new Error(/incorrect/.test(e.message)?'Mot de passe incorrect.':e.message); }
+  const t=j.idToken, uid=session.uid, rac=RAC();
+  const ote=async(ch,facultatif)=>{ try{ await efface(ch,t); }catch(e){ if(e.code===404||facultatif) return; throw e.code===403? new Error(REFUS) : e; } };
+  await ote(rac+'infos/m_'+uid,true); await ote(rac+'classement/'+uid); await ote(rac+'eleves/'+uid);
+  if(session.prof){ if(session.ccode) await ote(chC(session.ccode)); await ote('classes/'+uid); }      // un professeur ferme aussi sa classe
+  await ote('comptes/'+uid);
+  if(session.prof) await ote('profs/'+uid);
+  await appel(ID+'delete?key='+FIREBASE.apiKey,{idToken:t});                 // l'identifiant de connexion lui-même
+  try{ localStorage.removeItem(cleProg()); localStorage.removeItem(CLE+'_podium_'+uid); }catch(e){}
+}
 async function litCleProf(){ const t=await monJeton(); try{ return sv(await lit('secrets/prof',t),'code'); }catch(e){ if(e.code===404) return ''; throw e.code===403? new Error(REFUS) : e; } }
 async function fixeCleProf(cle){                          // administrateur : le code professeur (secrets/prof), et sa trace dans « codes » pour la vérification avant création du compte
   const C=normCode(cle); if(!codeFort(C,8)) throw new Error('Code professeur : au moins 8 caractères, avec des lettres et des chiffres (sans « / »).');
@@ -4392,6 +4423,7 @@ function accueil(){
   $('renomF').style.display='none';
   if(EN_LIGNE&&session){ $('qui').textContent=session.nom||session.email; $('maClasse').textContent= session.cnom&&!session.sansClasses? 'Classe : '+nomClasse() : ''; }
   $('profB').style.display=EN_LIGNE&&session&&!estProf()&&!session.sansClasses?'inline':'none';
+  $('confL').style.display=EN_LIGNE?'inline':'none'; $('supB').style.display=EN_LIGNE&&session&&!estAdmin(session.email)?'inline':'none';
   if(EN_LIGNE&&session&&estProf()){ $('clInfo').innerHTML='Classe : <b>'+(nomClasse()||'—').replace(/</g,'&lt;')+'</b> · code à donner aux élèves : '+(session.ccode?'<b class="codeC">'+session.ccode+'</b>':'<b>aucun</b> (les nouveaux élèves ne peuvent pas s’inscrire dans la classe)');
     $('clF').style.display='none'; $('cleF').style.display='none'; $('cleB').style.display=estAdmin(session.email)?'block':'none'; }
   $('raz').style.display=EN_LIGNE?'none':'inline';
@@ -4534,6 +4566,8 @@ function sort(){ theme=-1; deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ l
 $('sortir').addEventListener('click',sort);
 /* écran de chargement : la pomme « 5/5 » et une flèche qui tourne autour. L'accueil n'est montré qu'une fois tout arrivé
    (progression, bandeau, podium), pour qu'il ne se redessine pas sous les yeux de l'élève ; 6 s d'attente au plus. */
+/* le même dessin, en petit, partout où une liste se charge (classement, suivi, résultats du calendrier) */
+function CHARGE_H(){ const c=$('charge').querySelector('.chargeL').cloneNode(true); c.classList.add('petit'); return '<div class="chargeP" role="status" aria-label="Chargement">'+c.outerHTML+'</div>'; }
 const voile=v=>$('charge').classList.toggle('cache',!v);
 const auPlusTard=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
 async function arrive(){ voile(true); podiumGarde(); await auPlusTard(Promise.all([litBandeau(),litPodium()]),6000);
@@ -4547,6 +4581,13 @@ $('coF').addEventListener('submit',async ev=>{ ev.preventDefault(); $('coOk').di
   catch(e){ ditE('coMsg',e.message); }
   $('coOk').disabled=false; });
 $('coSortir').addEventListener('click',sort);
+/* suppression de son compte par l'utilisateur (demandée par Google Play) : mot de passe redemandé, puis tout est effacé */
+$('supB').addEventListener('click',()=>{ $('suI').value=''; ditE('suMsg',''); $('suProf').style.display=session.prof?'block':'none'; montre('supprE'); });
+$('suRetour').addEventListener('click',accueil);
+$('suF').addEventListener('submit',async ev=>{ ev.preventDefault(); $('suOk').disabled=true; voile(true);
+  try{ await supprimeCompte($('suI').value); $('suI').value=''; sort(); ditE('cMsg','Ton compte et toutes tes données ont été supprimés.',true); }
+  catch(e){ ditE('suMsg',e.message); }
+  voile(false); $('suOk').disabled=false; });
 function ecranProf(){ ditE('prMsg',''); montre('profE'); }
 $('coProf').addEventListener('click',ecranProf);
 $('profB').addEventListener('click',ecranProf);
@@ -4589,7 +4630,7 @@ $('sTable').addEventListener('click',async ev=>{
 $('sRetour').addEventListener('click',accueil);
 $('sMaj').addEventListener('click',suivi);
 async function suivi(){
-  montre('suiviE'); $('sTable').innerHTML='<p>Chargement…</p>';
+  montre('suiviE'); $('sTable').innerHTML=CHARGE_H();
   const exos=COMPETENCES.flatMap(c=>c.exos.map(e=>({cle:c.id+'.'+e.id,nom:c.code+' '+e.titre,n:e.niveaux.length,nq:e.niveaux.map(nv=>questions(e,nv).length)})));
   try{
     const l=(await listeEleves()).filter(e=>e.id!==session.uid).sort((a,b)=>a.nom.localeCompare(b.nom));
@@ -4694,7 +4735,7 @@ async function classement(){
     +'<option value="*"'+(ongletC==='*'?' selected':'')+'>Classes et professeurs</option>';
   $('kChoix').style.display='block';
   if(ongletC==='ATS') return classementMoi();
-  $('kListe').innerHTML='<p>Chargement…</p>';
+  $('kListe').innerHTML=CHARGE_H();
   try{
     if(ongletC==='*'){
       const n=await Promise.all(classesA.map(c=>litClassement(t,c.id==='ATS'?'':'classes/'+c.id+'/').then(l=>l.length,()=>'?')));
@@ -4706,7 +4747,7 @@ async function classement(){
 }
 $('kChoix').addEventListener('change',()=>{ ongletC=$('kChoix').value; classement(); });
 async function classementMoi(){
-  lectureC=false; montre('classE'); $('kListe').innerHTML='<p>Chargement…</p>';
+  lectureC=false; montre('classE'); $('kListe').innerHTML=CHARGE_H();
   try{
     const t=await monJeton(), prof=estProf(session.email); let l;
     if(prof){
@@ -4952,7 +4993,7 @@ $('avRetour').addEventListener('click',accueil);
 $('avcRetour').addEventListener('click',()=>{ ecranAvent(); });
 $('avGrille').addEventListener('click',ev=>{ const b=ev.target.closest('.avc'); if(b&&!b.disabled) ecranCase(+b.dataset.j); });
 $('avGagnB').addEventListener('click',async()=>{               // professeur : un tableau par jour (résultat, temps, échecs, réponses saisies)
-  $('avGagn').innerHTML='<p>Chargement…</p>';
+  $('avGagn').innerHTML=CHARGE_H();
   try{ const l=(await listeEleves()).filter(e=>e.id!==session.uid), maintenant=Math.floor(Date.now()/1000), nm=e=>(e.nom||'—').replace(/</g,'&lt;'); let h='';
     const auj=Math.min(25,avJour());                                // tous les élèves, pour chaque jour déjà ouvert, du plus récent au plus ancien
     for(let j=25;j>=1;j--){ const A=AVENT[j]; if(!A) continue;
