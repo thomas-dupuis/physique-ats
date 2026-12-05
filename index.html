@@ -564,6 +564,27 @@
   #sdTable td.pos{font-weight:700}
   #sdTable td.neg{color:var(--rouge);font-weight:700}
   @media (min-width:700px){ #duelsE{width:min(94vw,1150px);margin-left:calc((100% - min(94vw,1150px))/2)} }
+  /* calendrier de l'Avent : les résultats des élèves sont un volet à déplier (04/12/2026) */
+  .avdep{align-items:center;justify-content:space-between;text-align:left;padding-left:18px;padding-right:18px}
+  .avdep .chev{flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 2px;transition:transform .15s}
+  .avdep[aria-expanded="true"] .chev{transform:rotate(-135deg);margin:4px 4px 0 2px}
+  /* duels : écran qui clignote à la réponse, compte à rebours de 10 s quand l'adversaire s'est trompé (05/12/2026) */
+  #dFlash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0}
+  #dFlash.bon{background:var(--vert);animation:declat .75s ease-out}
+  #dFlash.mauvais{background:var(--rouge);animation:declat .75s ease-out}
+  @keyframes declat{0%{opacity:0}12%{opacity:.6}38%{opacity:.08}60%{opacity:.5}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){ @keyframes declat{0%{opacity:0}20%{opacity:.35}100%{opacity:0}} }
+  .detat.libre{background:#ffe9bf;padding:10px 14px 12px}
+  .dcpt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px}
+  .dcpt .dct{font-size:1.05rem;font-weight:700;line-height:1.25}
+  .dcpt .dct b{display:block;font-size:.82rem;font-weight:600;color:#5d6a82}
+  .dcpt strong{font-family:var(--titre);font-size:2.6rem;line-height:1;min-width:1.3em;text-align:center;color:#14213d;font-variant-numeric:tabular-nums}
+  .dcpt .dcb{grid-column:1/-1;height:12px;border-radius:999px;background:#fff6e3;overflow:hidden}
+  .dcpt .dcb i{display:block;height:100%;width:100%;border-radius:999px;background:var(--ambre);transform-origin:left;animation:dvide linear forwards}
+  @keyframes dvide{to{transform:scaleX(0)}}
+  .dcpt.presse strong{color:var(--rouge);animation:dbat .5s ease-in-out infinite alternate}
+  .dcpt.presse .dcb i{background:var(--rouge)}
+  @keyframes dbat{to{transform:scale(1.18)}}
 </style>
 </head>
 <body>
@@ -703,7 +724,7 @@
     <p class="note" id="avInfo"></p>
     <div class="avgrille" id="avGrille"></div>
     <p class="note">Chaque code trouvé fait gagner un Schoko-Bons.</p>
-    <button class="gros second" id="avGagnB" type="button" style="display:none">Voir les résultats des élèves</button>
+    <button class="gros second avdep" id="avGagnB" type="button" style="display:none" aria-expanded="false" aria-controls="avGagn"><span>Résultats des élèves</span><i class="chev" aria-hidden="true"></i></button>
     <div class="bloc avgagn" id="avGagn"></div>
   </section>
 
@@ -5047,7 +5068,7 @@ function ecranAvent(){
   for(let j=1;j<=25;j++){ const e=avEtat(j), A=AVENT[j];
     h+='<button class="avc '+e+'" data-j="'+j+'"'+(A&&(e==='ouvert'||e==='gagne'||e==='perdu'||e==='passe')?'':' disabled')+'><b>'+j+'</b><span class="ave">'+(A?avEmo(A):'')+'</span><small>'+(A?avChap(A):e==='vide'?'à venir':'')+'</small></button>'; }
   $('avGrille').innerHTML=h; $('avInfo').textContent= (avProf()? 'Compte professeur : toutes les cases sont ouvertes. Les élèves voient le calendrier du 1er au 25 décembre. ' : avTest()? 'Version de test : toutes les cases sont ouvertes. ' : 'Une case par jour, à faire le jour même ; les jours passés restent consultables, avec leur correction. ')+'Une fois le défi commencé : 15 minutes et '+AVENT_ESSAIS+' essais pour entrer le code.';
-  $('avGagnB').style.display=avProf()?'block':'none'; $('avGagn').innerHTML='';
+  $('avGagnB').style.display=avProf()?'flex':'none'; $('avGagnB').setAttribute('aria-expanded','false'); $('avGagn').innerHTML='';
   montre('aventE');
 }
 function ecranCase(j){
@@ -5096,7 +5117,9 @@ $('aventB').addEventListener('click',ecranAvent);
 $('avRetour').addEventListener('click',accueil);
 $('avcRetour').addEventListener('click',()=>{ ecranAvent(); });
 $('avGrille').addEventListener('click',ev=>{ const b=ev.target.closest('.avc'); if(b&&!b.disabled) ecranCase(+b.dataset.j); });
-$('avGagnB').addEventListener('click',async()=>{               // professeur : un tableau par jour (résultat, temps, échecs, réponses saisies)
+$('avGagnB').addEventListener('click',async()=>{               // professeur : volet à déplier ; un tableau par jour (résultat, temps, échecs, réponses saisies)
+  const B=$('avGagnB'), ouvre=B.getAttribute('aria-expanded')!=='true'; B.setAttribute('aria-expanded',ouvre);
+  if(!ouvre){ $('avGagn').innerHTML=''; return; }                   // second appui : le volet se replie
   $('avGagn').innerHTML=CHARGE_H();
   try{ const l=(await listeEleves()).filter(e=>e.id!==session.uid), maintenant=Math.floor(Date.now()/1000), nm=e=>(e.nom||'—').replace(/</g,'&lt;'); let h='';
     const auj=Math.min(25,avJour());                                // tous les élèves, pour chaque jour déjà ouvert, du plus récent au plus ancien
@@ -5111,14 +5134,16 @@ $('avGagnB').addEventListener('click',async()=>{               // professeur : u
         +'<div class="tableau avt"><table><thead><tr><th>Élève</th><th>Résultat</th><th>Temps</th><th>Échecs</th><th>Réponses fausses'+(A.unite?' ('+A.unite+')':'')+'</th></tr></thead><tbody>'
         +L.map(x=>'<tr class="'+(x.rien?'r':x.ok?'g':x.perdu?'p':'c')+'"><td>'+nm(x.e)+'</td><td>'+(x.rien?'Pas fait':x.ok?'Gagné':x.perdu?(x.sorti?'A quitté le jeu':x.ech>=AVENT_ESSAIS?'Perdu':'Temps écoulé'):'En cours')+'</td><td>'+(x.d?avDuree(x.d):'—')+'</td><td>'+(x.rien?'—':x.ech)+'</td><td>'+(x.rep.join(' ; ')||'—')+'</td></tr>').join('')
         +'</tbody></table></div>'; }
+    if(B.getAttribute('aria-expanded')!=='true') return;             // replié pendant la lecture
     $('avGagn').innerHTML=h||'<p>Aucune case ouverte pour l’instant.</p>';
-  }catch(e){ $('avGagn').innerHTML='<p>Impossible de lire les données : '+e.message+'</p>'; }
+  }catch(e){ if(B.getAttribute('aria-expanded')==='true') $('avGagn').innerHTML='<p>Impossible de lire les données : '+e.message+'</p>'; }
 });
 
 /* ---------- duels (04/12/2026) ----------
    Deux élèves de la même classe s'affrontent, chacun sur son téléphone. Le créateur choisit les chapitres (ou en tire 3 au hasard) et reçoit
-   un code de 5 caractères ; l'adversaire saisit le code, voit les chapitres et accepte ou refuse. 10 questions : le plus rapide à répondre
-   juste marque ; si le premier se trompe, l'autre a tout son temps ; si les deux se trompent, personne ne marque. Égalité après 10 questions :
+   un code de 5 caractères ; l'adversaire saisit le code, voit les chapitres et accepte ou refuse. 5 questions (D_NQ) : le plus rapide à répondre
+   juste marque ; si le premier se trompe, l'autre a 10 secondes (D_LIBRE, compte à rebours affiché) ; si les deux se trompent, ou si le temps est écoulé,
+   personne ne marque. L'écran clignote en vert ou en rouge à chaque réponse. Égalité après les 5 questions :
    questions décisives. Une victoire : 15 points (prog.dv). Abandon (croix, deux appuis) : −10 points pour celui qui abandonne (prog.dab),
    victoire sans points pour l'autre (prog.dva). Adversaire muet depuis 1 min 30 : l'autre peut terminer le duel (victoire par forfait, 15 points).
    Un document par duel : <classe>/duels/<CODE>, tous les champs sont des chaînes. Chaque joueur n'écrit que ses champs (écritures avec updateMask) :
@@ -5128,11 +5153,11 @@ $('avGagnB').addEventListener('click',async()=>{               // professeur : u
    Le temps de réponse est mesuré sur chaque téléphone (durée entre l'affichage et l'appui) : la qualité de la connexion n'avantage personne.
    Pas de connexion permanente (API REST) : le document est relu toutes les 1,5 s pendant une question.
    Le document d'un duel accepté est conservé : le professeur en tire le « Suivi des duels ». Un duel annulé ou refusé est effacé par son créateur. */
-const D_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', D_NQ=10, D_SUP=10, D_FORFAIT=90000;
+const D_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', D_NQ=5, D_SUP=10, D_FORFAIT=90000, D_LIBRE=10000;
 let duel=null, dSig_='';
 const enDuel=()=>!!duel&&duel.phase==='jeu';
 const dChoisis=new Set();
-const dSig=()=>dSig_||(dSig_='1.'+COMPETENCES.reduce((s,c)=>s+c.exos.reduce((a,e)=>a+e.niveaux.reduce((b,nv)=>b+questions(e,nv).length,0),0),0));
+const dSig=()=>dSig_||(dSig_='2.'+COMPETENCES.reduce((s,c)=>s+c.exos.reduce((a,e)=>a+e.niveaux.reduce((b,nv)=>b+questions(e,nv).length,0),0),0));
 const dChemin=c=>RAC()+'duels/'+c;
 const dObj=d=>{ const o={}, f=(d&&d.fields)||{}; for(const k in f) if(f[k].stringValue!==undefined) o[k]=f[k].stringValue; o._t=d.updateTime||''; return o; };
 async function dLit(code){ return dObj(await lit(dChemin(code),await monJeton())); }
@@ -5170,7 +5195,7 @@ function ecranDuel(msg){
     +'<button class="gros second" id="duHasard" type="button">3 chapitres au hasard</button><button class="gros" id="duCreer" type="button">Créer le duel</button></div>'
     +'<div class="bloc dbloc"><h2>Rejoindre un duel</h2><form class="renom" id="duF" style="display:flex"><input id="duI" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du duel" aria-label="Code du duel"><button class="gros" type="submit">Rejoindre</button></form></div>'
     +'<p class="msg" id="duMsg"></p>'
-    +'<p class="note">10 questions. Le plus rapide à répondre juste marque le point. Si le premier se trompe, l’autre a tout son temps pour répondre. Si les deux se trompent, personne ne marque. En cas d’égalité : questions décisives. Duel gagné : '+PTS_DUEL+' points. Duel abandonné : −'+PTS_ABANDON+' points, et aucun point pour l’adversaire.</p>';
+    +'<p class="note">'+D_NQ+' questions. Le plus rapide à répondre juste marque le point. Si le premier se trompe, l’autre a '+D_LIBRE/1000+' secondes pour répondre. Si les deux se trompent, personne ne marque. En cas d’égalité : questions décisives. Duel gagné : '+PTS_DUEL+' points. Duel abandonné : −'+PTS_ABANDON+' points, et aucun point pour l’adversaire.</p>';
   ditE('duMsg',msg||''); montre('duelE');
 }
 $('mDuel').addEventListener('click',()=>ecranDuel());
@@ -5215,7 +5240,7 @@ async function duelRejoint(){
     if(D.v!==dSig()){ ditE('duMsg','Vous n’avez pas la même version du jeu : fermez puis rouvrez le jeu tous les deux.'); return; }
     dVu={code,D};
     $('duCorps').innerHTML='<div class="bloc dbloc"><h2>'+echC(D.an)+' te propose un duel</h2><p class="dtxt">Chapitres :</p><ul class="dliste">'+dChapNoms(D.ch).map(x=>'<li>'+x+'</li>').join('')+'</ul>'
-      +'<p class="dtxt">10 questions. Le duel commence dès que tu acceptes.</p><button class="gros" id="duOui" type="button">Accepter</button><button class="gros second" id="duNon" type="button">Refuser</button></div><p class="msg" id="duMsg"></p>';
+      +'<p class="dtxt">'+D_NQ+' questions. Le duel commence dès que tu acceptes.</p><button class="gros" id="duOui" type="button">Accepter</button><button class="gros second" id="duNon" type="button">Refuser</button></div><p class="msg" id="duMsg"></p>';
   }catch(e){ ditE('duMsg',e.code===404?'Code de duel inconnu.':dErr(e)); }
 }
 async function duelAccepte(b,oui){
@@ -5261,15 +5286,20 @@ function duelQuestion(k){
   d.chrono=setInterval(()=>{ const c=$('dChrono'); if(c&&duel===d&&!d.repondu) c.textContent=' · '+Math.floor((performance.now()-d.t0)/1000)+' s'; },500);
   duelMaj();
 }
+function dEclat(ok){                                             // l'écran clignote en vert (juste) ou en rouge (faux)
+  let f=$('dFlash'); if(!f){ f=document.createElement('div'); f.id='dFlash'; f.setAttribute('aria-hidden','true'); document.body.appendChild(f); }
+  f.className=''; void f.offsetWidth; f.className=ok?'bon':'mauvais';
+}
 function dFige(){ document.querySelectorAll('#reponses .rep').forEach(r=>{ r.disabled=true; }); }
 function duelReponse(b){                                        // j'ai appuyé sur une réponse
   const d=duel; if(d.phase!=='jeu'||d.repondu||d.resolu) return;
   d.repondu=true; clearTimeout(d.limT); d.depuis=Date.now();
   const t=Math.max(1,Math.round(performance.now()-d.t0)), ok=b.dataset.ok==='1'; d.choix=b;
   dFige(); b.classList.add(ok?'juste':'faux'); document.querySelectorAll('#reponses .rep').forEach(r=>{ if(r!==b) r.classList.add('eteint'); });
+  dEclat(ok);
   duelEnvoie({['r'+d.role+d.n]:t+'|'+(ok?1:0)});
 }
-function duelPasse(T){                                          // l'adversaire a répondu juste en T ms et j'ai eu le même temps que lui : la question est finie pour moi
+function duelPasse(T){                                          // la question est finie pour moi sans réponse : l'adversaire a répondu juste en T ms et j'ai eu le même temps que lui, ou il s'est trompé et mes 10 secondes sont écoulées
   const d=duel; if(!d||d.phase!=='jeu'||d.repondu||d.resolu) return;
   d.repondu=true; d.depuis=Date.now(); dFige(); duelEnvoie({['r'+d.role+d.n]:T+'|p'});
 }
@@ -5289,10 +5319,13 @@ function duelMaj(){                                             // fait avancer 
     if(rm&&ra){ duelResout(); return; }
     if(!d.repondu&&ra){ const [T,r]=ra.split('|');
       if(r==='1'&&!d.arme){ d.arme=true; const reste=+T-(performance.now()-d.t0); if(reste<=0) duelPasse(+T); else d.limT=setTimeout(()=>duelPasse(+T),reste); }   // même durée pour les deux
-      else if(r==='0'&&!d.libre){ d.libre=true; clearInterval(d.chrono); const c=$('dChrono'); if(c) c.textContent=''; }
+      else if(r==='0'&&!d.libre){ d.libre=true; clearInterval(d.chrono); const c=$('dChrono'); if(c) c.textContent='';      // l'adversaire s'est trompé : 10 secondes pour répondre, compte à rebours
+        const fin=performance.now()+D_LIBRE; d.limT=setTimeout(()=>duelPasse(Math.round(performance.now()-d.t0)),D_LIBRE);
+        d.chrono=setInterval(()=>{ const n=$('dCpt'); if(duel!==d||d.repondu||!n){ clearInterval(d.chrono); return; }
+          const r=Math.max(0,Math.ceil((fin-performance.now())/1000)); if(n.textContent!==String(r)){ n.textContent=r; n.parentNode.classList.toggle('presse',r<=3); } },100); }
     }
-    if(d.repondu) dEtat((d.choix&&d.choix.dataset.ok!=='1'&&!ra? 'Erreur. '+dNomAutre(d)+' a tout son temps pour répondre…' : 'En attente de '+dNomAutre(d)+'…')+attend()+coupe,'att');
-    else if(d.libre) dEtat('<b>Erreur de '+dNomAutre(d)+' :</b> tu as tout ton temps pour répondre.'+coupe,'libre');
+    if(d.repondu) dEtat((d.choix&&d.choix.dataset.ok!=='1'&&!ra? 'Erreur. '+dNomAutre(d)+' a '+D_LIBRE/1000+' secondes pour répondre…' : 'En attente de '+dNomAutre(d)+'…')+attend()+coupe,'att');
+    else if(d.libre) dEtat('<span class="dcpt"><span class="dct"><b>Erreur de '+dNomAutre(d)+'</b>À toi de répondre !</span><strong id="dCpt">'+D_LIBRE/1000+'</strong><span class="dcb"><i style="animation-duration:'+D_LIBRE+'ms"></i></span></span>'+coupe,'libre');
     else dEtat(coupe? coupe.slice(4) : '');
   }else if(d.pret){
     if(D['p'+ad+(k+1)]) duelQuestion(k+1);
