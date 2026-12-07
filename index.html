@@ -564,8 +564,8 @@
   /* TP à la maison (07/12/2026) : le TP s'ouvre en plein écran dans un cadre isolé */
   #tpCadre{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--nuit);z-index:60}
   #duelsE .haut{position:relative;z-index:1}
-  #sdTable td.z{color:#9aa5b5}
-  #sdTable td.pos{font-weight:700}
+  #sdTable td.z,#stTable td.z{color:#9aa5b5}
+  #sdTable td.pos,#stTable td.pos{font-weight:700}
   #sdTable td.neg{color:var(--rouge);font-weight:700}
   @media (min-width:700px){ #duelsE{width:min(94vw,1150px);margin-left:calc((100% - min(94vw,1150px))/2)} }
   /* calendrier de l'Avent : les résultats des élèves sont un volet à déplier (04/12/2026) */
@@ -698,6 +698,7 @@
       <form class="renom" id="cleF" style="display:none"><input id="cleI" type="text" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Code professeur (8 caractères au moins, lettres et chiffres)" aria-label="Code professeur"><button class="gros" type="submit">Enregistrer</button></form>
       <button class="gros" id="suivi" style="margin-bottom:10px">Suivi des élèves</button>
       <button class="gros" id="suiviD" type="button" style="margin:0 0 10px">Suivi des duels</button>
+      <button class="gros" id="suiviT" type="button" style="margin:0 0 10px">Suivi des TP</button>
       <button class="gros second" id="bandB" type="button" style="margin:0 0 12px">Modifier le bandeau « Nouveau »</button>
       <form class="renom" id="bandF" style="display:none"><input id="bandI" type="text" maxlength="200" placeholder="Texte du bandeau (vide = pas de bandeau)" aria-label="Texte du bandeau"><button class="gros" type="submit">Publier</button></form>
       <p class="msg" id="bandM"></p>
@@ -717,6 +718,11 @@
   <section class="ecran" id="duelsE">
     <div class="haut"><button class="ferme" id="sdRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Suivi des duels</h2><button class="lien" id="sdMaj" type="button">Actualiser</button></div>
     <div class="bloc tableau" id="sdTable"></div>
+  </section>
+
+  <section class="ecran" id="tpSuiviE">
+    <div class="haut"><button class="ferme" id="stRetour" type="button" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Suivi des TP</h2><button class="lien" id="stMaj" type="button">Actualiser</button></div>
+    <div class="bloc tableau" id="stTable"></div>
   </section>
 
   <section class="ecran" id="tpE"><iframe id="tpCadre" title="TP à la maison"></iframe></section>
@@ -4408,7 +4414,8 @@ const NBQ={}, PTS_DUEL=15, PTS_ABANDON=10, PTS_TP=15;
 /* TP à la maison (07/12/2026) : 15 points par étoile ; meilleure réussite de chaque mission dans prog.tpTH2m1 … tpTH2m5 (0 à 3 étoiles, fusion par maximum). */
 const TP_MISSIONS=['m1','m2','m3','m4','m5'];
 /* v71 : plusieurs TP, rangés par thématique (code de THEMES) ; étoiles dans prog.tp<id>m1 … m5 */
-const TP_LISTE=[{id:'TH2',theme:'TH',titre:'Calorimétrie'},{id:'EL1',theme:'EL',titre:'Circuits électriques'}];
+const TP_LISTE=[{id:'TH2',theme:'TH',titre:'Calorimétrie',m:['Valeur en eau','Métal','Fusion de la glace','Méthode électrique','Défi']},
+  {id:'EL1',theme:'EL',titre:'Circuits électriques',m:['Lois de Kirchhoff','Générateur réel','Le voltmètre perturbe','Caractéristique','Défi']}];
 const tpEtoiles=(P,id)=>TP_LISTE.filter(t=>!id||t.id===id).reduce((s,t)=>s+TP_MISSIONS.reduce((a,k)=>a+Math.max(0,Math.min(3,+P['tp'+t.id+k]||0)),0),0);
 const nbQ=(c,e,k)=>NBQ[c.id+'.'+e.id+k]||(NBQ[c.id+'.'+e.id+k]=questions(e,e.niveaux[k]).length);
 function points(P,E){
@@ -5448,6 +5455,22 @@ async function suiviDuels(){
     $('sdTable').innerHTML= L.length? h+'</table><p class="note">'+finis+' duel'+(finis>1?'s':'')+' terminé'+(finis>1?'s':'')+' dans la classe'+(cours?', '+cours+' inachevé'+(cours>1?'s':'')+' (en cours, ou quittés par les deux joueurs)':'')+'. « Victoires » et « Défaites » comprennent les forfaits et les abandons. Victoire par forfait : l’adversaire ne répondait plus depuis 1 min 30 ('+PTS_DUEL+' points). Abandon : croix pendant le duel (−'+PTS_ABANDON+' points) ; la victoire sur abandon ne rapporte pas de points. « Points de duel » : '+PTS_DUEL+' par victoire (sauf sur abandon), −'+PTS_ABANDON+' par abandon.</p>' : '<p>Aucun élève inscrit dans la classe pour l’instant.</p>';
   }catch(e){ $('sdTable').innerHTML='<p>'+(e.code===403? 'Le suivi des duels n’est pas encore activé (règles Firebase à publier).' : 'Impossible de lire les données : '+e.message)+'</p>'; }
 }
+/* --- suivi des TP à la maison (professeur) : meilleures étoiles de chaque élève, mission par mission (v72) --- */
+async function suiviTP(){
+  montre('tpSuiviE'); $('stTable').innerHTML=CHARGE_H();
+  try{
+    const l=(await listeEleves()).filter(e=>e.id!==session.uid).sort((a,b)=>a.nom.localeCompare(b.nom)), et=n=>n? '★'.repeat(n)+'☆'.repeat(3-n) : '—';
+    let h='<table><tr><th>Élève</th>'+TP_LISTE.map(t=>t.m.map((nom,i)=>'<th>'+t.id+' · '+(i+1)+'<br>'+nom+'</th>').join('')+'<th>'+t.id+'<br>étoiles</th>').join('')+'<th>Points des TP</th><th>Dernière activité</th></tr>';
+    for(const e of l){ const P=e.prog||{};
+      h+='<tr><td class="g"><b>'+(e.nom||'—').replace(/</g,'&lt;')+'</b></td>'
+        +TP_LISTE.map(t=>TP_MISSIONS.map(k=>{ const n=Math.max(0,Math.min(3,+P['tp'+t.id+k]||0)); return '<td class="'+(n===3?'tout':n?'part':'z')+'">'+et(n)+'</td>'; }).join('')
+            +'<td class="'+(tpEtoiles(P,t.id)?'pos':'z')+'">'+tpEtoiles(P,t.id)+' / '+3*TP_MISSIONS.length+'</td>').join('')
+        +'<td class="'+(tpEtoiles(P)?'pos':'z')+'">'+PTS_TP*tpEtoiles(P)+'</td><td>'+(e.maj? new Date(e.maj).toLocaleDateString('fr-FR') : '')+'</td></tr>'; }
+    const faits=l.filter(e=>tpEtoiles(e.prog||{})>0).length;
+    $('stTable').innerHTML= l.length? h+'</table><p class="note">'+l.length+' élève'+(l.length>1?'s':'')+', dont '+faits+' '+(faits>1?'ont':'a')+' terminé au moins une mission. Dans chaque case : la meilleure réussite de l’élève à la mission (de 1 à 3 étoiles ; « — » : mission jamais terminée). Trois étoiles : au moins 85 % des réponses justes du premier coup ; deux étoiles : au moins 60 %. Chaque étoile rapporte '+PTS_TP+' points. La date est celle de la dernière activité dans le jeu, tous exercices confondus.</p>' : '<p>Aucun élève pour le moment.</p>';
+  }catch(e){ $('stTable').innerHTML='<p>Impossible de lire les données : '+e.message+'</p>'; }
+}
+$('suiviT').addEventListener('click',suiviTP); $('stMaj').addEventListener('click',suiviTP); $('stRetour').addEventListener('click',gestion);
 $('suiviD').addEventListener('click',suiviDuels); $('sdMaj').addEventListener('click',suiviDuels); $('sdRetour').addEventListener('click',gestion);
 function annonce(titre,texte){ $('toastB').innerHTML='<b>'+titre+'</b><span>'+texte+'</span>'; $('toastB').classList.add('vu'); clearTimeout(minutB); minutB=setTimeout(()=>$('toastB').classList.remove('vu'),4000); }
 
