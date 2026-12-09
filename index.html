@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="cinq-version" content="20261209123524">
+<meta name="cinq-version" content="20261209124632">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14213d">
 <meta name="color-scheme" content="only light">
@@ -3624,6 +3624,259 @@ return NIV;
 })();
 
 /* =====================================================================
+   1 undecies. TH3 — SECOND PRINCIPE (questions à choix, 09/12/2026)
+   Liste validée par Thomas (« garde tout ») : claude/jeu_TH3_questions.md. Deux activités, six niveaux, 147 questions.
+   Notations du cours : ΔS = S_éch + S_créée, S_éch = Σ Q_i / T_ext,i, thermostat T_0, C_V,m, C_P,m, γ, L_fus, L_vap.
+   Les expressions de ΔS sont fournies par le programme : elles sont rappelées dans l'énoncé quand la question s'en sert.
+   ===================================================================== */
+const TH3=(()=>{
+const it=I_, sb=(a,b)=>it(a)+'<sub>'+b+'</sub>', pw=(a,e)=>a+'<sup>'+e+'</sup>', par=x=>'('+x+')';
+const S=it('S'), U=it('U'), Q=it('Q'), W=it('W'), T=it('T'), P=it('P'), V=it('V'), n=it('n'), R=it('R'), m=it('m'), c=it('c'), C=it('C'), g=it('γ'), L=it('L');
+const dS='Δ'+S, dU='Δ'+U, Se=sb('S','éch'), Sc=sb('S','créée'), Text=sb('T','ext'), Texti=sb('T','ext,<i>i</i>'), Qi=sb('Q','<i>i</i>');
+const T0=sb('T','0'), T1=sb('T','1'), T2=sb('T','2'), TF=sb('T','F'), Tf=sb('T','fus'), V1=sb('V','1'), V2=sb('V','2'), P1=sb('P','1'), P2=sb('P','2'), Q1=sb('Q','1'), Q2=sb('Q','2');
+const CVm=sb('C','<i>V</i>,m'), CPm=sb('C','<i>P</i>,m'), cg=sb('c','g'), cl=sb('c','ℓ'), Lf=sb('L','fus'), Lv=sb('L','vap'), L12=sb('L','1→2'), xv=sb('x','v');
+const dS1='Δ'+sb('S','1'), dS2='Δ'+sb('S','2'), JK='J·K<sup>−1</sup>', nw=x=>'<span style="white-space:nowrap">'+x+'</span>', ln=(a,b)=>nw('ln '+FR(a,b)), ln2='ln 2';
+const tq=(sit,q,ok,faux,pr,o)=>Qz(TX(''),sit,q,ok,faux,pr,Object.assign({large:1},o));
+const eq=(sit,cible,ok,faux,pr,o)=>Qz(TX(''),sit,QE(cible),ok,faux,pr,Object.assign({large:[ok].concat(faux).some(h=>h.replace(/<[^>]+>/g,'').length>13)},o));
+const sq=(d,sit,q,ok,faux,pr,o)=>Qz(d,sit,q,ok,faux,pr,Object.assign({large:1},o));
+const se=(d,sit,cible,ok,faux,pr,o)=>Qz(d,sit,QE(cible),ok,faux,pr,Object.assign({large:[ok].concat(faux).some(h=>h.replace(/<[^>]+>/g,'').length>13)},o));
+const tx=(s,x,y,a,cls,sz,gras)=>'<text class="txt '+(cls||'')+'" style="font-size:'+(sz||15)+'px;font-weight:'+(gras?700:400)+'" x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'">'+s+'</text>';
+const ital=s=>'<tspan font-style="italic">'+s+'</tspan>';
+const svs=(a,b)=>ital(a)+'<tspan style="font-size:10px" dy="3">'+b+'</tspan><tspan dy="-3" style="font-size:1px"> </tspan>';
+const fl=(x1,y1,x2,y2,cls,ep)=>{ const d=Math.hypot(x2-x1,y2-y1); return seg(x1,y1,x2,y2,cls,ep||2.6)+tete(x2,y2,(x2-x1)/d,(y2-y1)/d,cls,7); };
+
+/* ---------- schémas ---------- */
+const isole=(x,y,w,h)=>'<rect x="'+(x-7)+'" y="'+(y-7)+'" width="'+(w+14)+'" height="'+(h+14)+'" rx="4" fill="#c9ced6" stroke="#1b2a41" stroke-width="1.6"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#fff" stroke="#1b2a41" stroke-width="1.6"/>';
+function deuxCorps(o){ o=o||{};                          // deux corps en contact thermique dans une enceinte isolée
+  let s=isole(40,34,220,92)+'<rect x="41" y="35" width="109" height="90" fill="#f6d9c6" stroke="none"/><rect x="150" y="35" width="109" height="90" fill="#d5e6fa" stroke="none"/>'+seg(150,34,150,126,'',2.4);
+  if(!o.id) s+=tx('corps (1)',95,62,'middle','',13)+tx('corps (2)',205,62,'middle','',13);
+  s+=tx(svs('T','1'),95,o.id?76:84,'middle','',16)+tx(svs('T','2')+(o.id?'':' &lt; '+svs('T','1')),205,o.id?76:84,'middle','',16);
+  if(o.q) s+=fl(124,106,176,106,'ask')+tx(ital('Q'),150,100,'middle','ask',14);
+  s+=tx('enceinte isolée',150,152,'middle','aux',13);
+  return svgM(300,158,s);
+}
+function jgl(){                                         // détente de Joule Gay-Lussac, avant ouverture du robinet
+  let s=isole(40,34,220,92)+'<rect x="41" y="35" width="109" height="90" fill="#e3edf9" stroke="none"/>'+seg(150,34,150,70,'',2.4)+seg(150,90,150,126,'',2.4)+seg(142,74,158,86,'ask',3);
+  s+=tx('gaz parfait',95,66,'middle','',13)+tx(svs('T','1')+', '+svs('V','1'),95,92,'middle','',15)+tx('vide',205,84,'middle','',14);
+  s+=tx('parois rigides et calorifugées',150,152,'middle','aux',13)+tx('robinet',150,24,'middle','ask',12);
+  return svgM(300,158,s);
+}
+function vitre(){                                       // vitre entre deux thermostats, régime stationnaire
+  let s='<rect x="134" y="20" width="32" height="118" fill="#d5e6fa" stroke="#1b2a41" stroke-width="2.2"/>'+tx('vitre',150,152,'middle','',13);
+  s+=tx('intérieur',70,44,'middle','',13)+tx(svs('T','1'),70,66,'middle','',16)+tx('extérieur',230,44,'middle','',13)+tx(svs('T','2')+' &lt; '+svs('T','1'),230,66,'middle','',16);
+  s+=fl(76,104,128,104,'ask')+tx(svs('Q','1'),100,96,'middle','ask',14)+fl(224,104,172,104,'ask')+tx(svs('Q','2'),200,96,'middle','ask',14);
+  return svgM(300,158,s);
+}
+function lac(){                                         // bloc chaud plongé dans un lac
+  let s='<rect x="30" y="50" width="240" height="90" fill="#d5e6fa" stroke="none"/>'+seg(30,50,270,50,'',2)+seg(30,50,30,140,'',1.4)+seg(270,50,270,140,'',1.4)+seg(30,140,270,140,'',1.4);
+  s+='<rect x="118" y="84" width="64" height="40" fill="#c98a4b" stroke="#1b2a41" stroke-width="2"/>'+tx('bloc',150,100,'middle','',12)+tx(svs('m','')+', '+ital('c')+', '+svs('T','1'),150,117,'middle','',12);
+  s+=tx('lac : thermostat à '+svs('T','0'),150,36,'middle','aux',14)+fl(186,100,228,84,'ask')+tx(ital('Q'),236,80,'start','ask',14);
+  return svgM(300,150,s);
+}
+function escalier(){                                    // chemin fictif glace → eau liquide
+  const b=(x,l1,l2)=>'<rect x="'+x+'" y="40" width="60" height="46" rx="6" fill="#eef1f5" stroke="#1b2a41" stroke-width="1.6"/>'+tx(l1,x+30,58,'middle','',10.5)+tx(l2,x+30,77,'middle','',13);
+  let s=b(2,'glace',svs('T','1'))+b(81,'glace',svs('T','fus'))+b(160,'eau liquide',svs('T','fus'))+b(238,'eau liquide',svs('T','2'));
+  [[62,81],[141,160],[220,238]].forEach(p=>{ s+=fl(p[0]+2,63,p[1]-4,63,'ask',2.2); });
+  s+=tx('chauffage',71,108,'middle','aux',11)+tx('fusion',150,108,'middle','aux',11)+tx('chauffage',229,108,'middle','aux',11);
+  return svgM(300,116,s);
+}
+function wattIA(num){                                   // isotherme et adiabatique réversible passant par un même point A
+  const x0=50,y0=176,X=v=>x0+v*52,Y=p=>y0-p*36, cb=(e)=>Array.from({length:25},(_,i)=>{ const v=.62+3.2*i/24; return [X(v),Y(Math.min(4.3,2*Math.pow(1.5/v,e)))]; }).filter(p=>p[1]>Y(4.25));
+  const ch=(pts,cls)=>'<path class="fil '+cls+'" style="fill:none" stroke-width="2.6" d="'+pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+'"/>';
+  let s=seg(x0,14,x0,y0,'',1.6)+seg(x0,y0,270,y0,'',1.6)+tete(x0,8,0,-1,'',5)+tete(276,y0,1,0,'',5)+tx(ital('P'),x0-14,20,'middle','',16)+tx(ital('V'),272,y0+20,'middle','',16);
+  s+=ch(cb(1),'aux')+ch(cb(1.4),'ask')+'<circle cx="'+X(1.5)+'" cy="'+Y(2)+'" r="4.5" fill="#1b2a41"/>'+tx('A',X(1.5)+10,Y(2)-8,'start','',14);
+  s+=tx(num?'1':'isotherme',num?X(3.55):X(3.3),num?Y(1.12):Y(1.3),'middle','aux',num?17:12,num)+tx(num?'2':'adiabatique réversible',num?X(3.1):X(2.25),num?Y(.22):Y(.3),'middle','ask',num?17:12,num);
+  return svgM(300,202,s);
+}
+
+/* ================= Activité 1, niveau 1 : réversible ou irréversible ? ================= */
+const OUI='Oui, toujours', NON='Non, pas forcément';
+const A1=[
+ tq('Une tasse de café chaud refroidit dans une pièce.','Le « film à l’envers » (le café se réchauffe seul en refroidissant la pièce) est-il observé ?','Jamais, alors qu’il conserverait l’énergie',['Jamais, car il ne conserverait pas l’énergie','Oui, si la pièce est assez grande','Oui, si l’on attend assez longtemps'],['Le film à l’envers respecte le premier principe : l’énergie cédée par la pièce serait reçue par le café.','Il n’est pourtant jamais observé : il manque un principe d’évolution']),
+ tq('Un café chaud ne se réchauffe jamais spontanément en refroidissant la pièce.','Quel principe l’interdit ?','Le second principe ; le premier est respecté',['Le premier principe','La conservation de la masse','Aucun : c’est seulement très lent'],['Le premier principe impose la conservation de l’énergie, pas le sens des transformations.','Le sens est fixé par le second principe']),
+ sq(deuxCorps({}),'Deux corps de températures '+T1+' &gt; '+T2+' sont en contact dans une enceinte isolée.','Dans quel sens s’effectue le transfert thermique ?','Du corps (1) vers le corps (2)',['Du corps (2) vers le corps (1)','Dans les deux sens, à parts égales','Il n’y a aucun transfert thermique'],['Le transfert thermique s’effectue toujours du corps chaud vers le corps froid']),
+ sq(deuxCorps({q:1}),'Deux corps de températures '+T1+' &gt; '+T2+' sont en contact dans une enceinte isolée.','Quel est l’état final ?','Les deux corps sont à la même température',['Le corps (1) est à '+T2+' et le corps (2) à '+T1,'Chaque corps garde sa température','Le corps (2) devient plus chaud que le corps (1)'],['Le transfert thermique cesse quand les températures sont égales : c’est l’équilibre thermique']),
+ se(jgl(),'Détente de Joule Gay-Lussac : on ouvre le robinet, le gaz envahit tout le volume. Les parois sont rigides.',W,'0',['−'+P+' Δ'+V,n+' '+R+' '+T1,dU],['Les parois sont rigides : le volume de l’enceinte ne varie pas.','Aucune force de pression extérieure ne travaille']),
+ se(jgl(),'Détente de Joule Gay-Lussac : on ouvre le robinet, le gaz envahit tout le volume. Les parois sont calorifugées.',Q,'0',[dU,'−'+W,n+' '+R+' '+T1],['Des parois calorifugées interdisent tout transfert thermique : la transformation est adiabatique']),
+ sq(jgl(),'Détente de Joule Gay-Lussac d’un gaz parfait : '+W+' = 0 et '+Q+' = 0.','Que vaut la température finale '+T2+' ?',T2+' = '+T1,[T2+' = '+FR(T1,'2'),T2+' = 2 '+T1,T2+' = 0'],[dU+' = '+W+' + '+Q+' = 0.','L’énergie interne d’un gaz parfait ne dépend que de la température : elle ne varie pas']),
+ sq(jgl(),'Après l’ouverture du robinet, le gaz occupe toute l’enceinte.','Retourne-t-il spontanément dans le compartiment de gauche ?','Jamais : la détente est irréversible',['Oui, si l’on attend assez longtemps','Oui, car l’énergie serait conservée','Oui, dès que l’on referme le robinet'],['Le retour spontané du gaz n’est jamais observé : le film à l’envers est irréalisable']),
+ tq('On dit qu’une transformation est irréversible.','Que signifie ce mot ?','Le film à l’envers spontané est irréalisable',['Aucun retour à l’état initial n’est possible','L’énergie n’est pas conservée','La transformation est très rapide'],['On peut toujours revenir à l’état initial par une intervention extérieure.','C’est le film inversé spontané qui est irréalisable']),
+ tq('Une transformation est irréversible dès qu’intervient un phénomène dissipatif.','Lequel de ces phénomènes est dissipatif ?','Les frottements',['Le travail du poids','La dilatation d’un gaz','Un changement d’état'],['Les frottements et l’effet Joule sont les deux phénomènes dissipatifs à connaître']),
+ tq('Un conducteur ohmique parcouru par un courant s’échauffe : c’est l’effet Joule.','De quel type de cause d’irréversibilité s’agit-il ?','Un phénomène dissipatif',['Une inhomogénéité de pression','Une inhomogénéité de concentration','Ce n’est pas une cause d’irréversibilité'],['L’effet Joule, comme les frottements, dissipe de l’énergie : c’est un phénomène dissipatif']),
+ tq('Un transfert thermique a lieu entre deux corps de températures différentes.','Quelle est la cause de l’irréversibilité ?','Une inhomogénéité de température',['Une inhomogénéité de pression','Un phénomène dissipatif','Une inhomogénéité de concentration'],['Le transfert thermique du chaud vers le froid est dû à l’écart de température entre les deux corps']),
+ tq('Un gaz se détend brutalement dans le vide.','Quelle est la cause de l’irréversibilité ?','Une inhomogénéité de pression',['Une inhomogénéité de température','Un phénomène dissipatif','Une inhomogénéité de concentration'],['Au moment de l’ouverture, il y a le gaz d’un côté et le vide de l’autre : la pression n’est pas uniforme']),
+ tq('Une goutte d’encre diffuse dans un verre d’eau.','Quelle est la cause de l’irréversibilité ?','Une inhomogénéité de concentration',['Une inhomogénéité de pression','Une inhomogénéité de température','Les frottements'],['La diffusion et le mélange sont dus à une inhomogénéité de concentration']),
+ tq('On considère une transformation réversible.','Quelle est sa définition ?','Quasistatique, le système et l’extérieur pouvant repasser par les mêmes états en sens inverse',['Très lente, quelle que soit la façon dont elle est menée','Sans aucun transfert thermique','Dont l’état final est identique à l’état initial'],['Réversible : quasistatique, sans phénomène dissipatif ni discontinuité ; le film à l’envers est réalisable']),
+ tq('On considère une transformation réversible.','Est-elle forcément quasistatique ?','Oui : c’est une condition nécessaire',['Non : elle peut être brutale','Seulement pour un gaz parfait','Seulement si elle est adiabatique'],['Une transformation réversible passe par une suite continue d’états d’équilibre : elle est quasistatique']),
+ tq('On considère une transformation quasistatique.','Est-elle forcément réversible ?','Non : une transformation lente peut être irréversible',['Oui : lente signifie réversible','Oui, pour un gaz parfait','Oui, si elle est monobare'],['Réversible ⟹ quasistatique, mais la réciproque est fausse : frottements ou écart de température suffisent']),
+ tq('On comprime très lentement un gaz, mais le piston frotte contre le cylindre.','La transformation est…','quasistatique mais irréversible',['quasistatique donc réversible','brutale et irréversible','réversible car très lente'],['Très lente : quasistatique.','Les frottements sont un phénomène dissipatif : elle est irréversible']),
+ tq('Un corps à 80 °C cède très lentement de l’énergie à un thermostat à 20 °C.','La transformation est…','irréversible : l’écart de température subsiste',['réversible : elle est très lente','réversible : le thermostat ne change pas de température','impossible'],['Un transfert thermique sous un écart de température est irréversible, aussi lent soit-il']),
+ tq('On considère une transformation réversible.','Que peut-on en dire ?','C’est une limite idéale, approchée mais jamais atteinte',['Elle est courante dans la vie quotidienne','Elle est interdite par le second principe','Elle est toujours adiabatique'],['Toute transformation réelle comporte des irréversibilités : la transformation réversible est un modèle limite']),
+ tq('Un système échange de l’énergie thermique avec un thermostat.','À quelle condition cet échange est-il réversible ?','Le système est à la température du thermostat à tout instant',['Le système est plus chaud que le thermostat','L’échange est très rapide','Le système est isolé'],['Aucune discontinuité de température ne doit exister entre le système et le thermostat']),
+ tq('On cherche une transformation que l’on peut modéliser comme réversible.','Laquelle convient ?','La compression très lente, sans frottement, d’un gaz au contact d’un thermostat',['Le freinage d’un vélo','Le mélange de deux gaz','La détente d’un gaz dans le vide'],['Freinage : frottements. Mélange : inhomogénéité de concentration. Détente dans le vide : inhomogénéité de pression.','La compression lente et sans frottement ne comporte aucune de ces causes']),
+];
+
+/* ================= Activité 1, niveau 2 : thermostat, entropie, énoncé du second principe ================= */
+const SP='Second principe pour un système fermé : '+dS+' = '+Se+' + '+Sc+'.';
+const A2=[
+ tq('On modélise une source de chaleur par un thermostat.','Quelle est la définition d’un thermostat ?','Un système fermé qui n’échange que de l’énergie thermique et dont la température reste constante',['Un système dont la pression reste constante','Un système isolé','Un système qui n’échange aucune énergie thermique'],['Un thermostat garde sa température '+T0+' quels que soient les transferts thermiques reçus ou cédés']),
+ tq('En pratique, aucun système n’a une température rigoureusement constante.','Quand un système se comporte-t-il comme un thermostat ?','Sa capacité thermique est très grande devant celle du système étudié',['Sa capacité thermique est très petite','Il est parfaitement calorifugé','Sa température est très élevée'],['Avec une très grande capacité thermique, les transferts échangés ne modifient presque pas sa température']),
+ tq('On plonge un bloc de métal chaud dans différents milieux.','Lequel peut être modélisé par un thermostat ?','Un lac',['Un verre d’eau','Un autre bloc de métal identique','Un calorimètre vide'],['La capacité thermique du lac est immense devant celle du bloc : sa température ne change pas']),
+ tq('Une tasse de café refroidit dans une pièce.','Par quoi modélise-t-on l’air de la pièce ?','Un thermostat',['Un système isolé','Une paroi calorifugée','Un gaz à volume variable'],['La capacité thermique de l’air de la pièce est très grande devant celle du café : sa température reste constante']),
+ tq('Un thermostat reçoit un transfert thermique.','Que fait sa température ?','Elle ne change pas',['Elle augmente','Elle diminue','Elle augmente puis diminue'],['Par définition, la température d’un thermostat reste constante']),
+ tq('Le second principe introduit l’entropie '+S+'.','Quelle est sa nature ?','Une fonction d’état extensive',['Une fonction d’état intensive','Une grandeur d’échange, comme '+W+' et '+Q,'Une grandeur qui dépend du chemin suivi'],['L’entropie est une fonction d’état, et l’entropie de deux systèmes réunis est la somme des entropies']),
+ tq('On considère l’entropie '+S+' d’un système.','Quelle est son unité ?',JK,['J','J·K','J·K<sup>−1</sup>·kg<sup>−1</sup>'],[Se+' = '+FR(Q,Text)+' : une énergie divisée par une température']),
+ eq('Un système fermé évolue entre deux états d’équilibre en échangeant de l’énergie thermique avec des thermostats.',dS,Se+' + '+Sc,[Se+' − '+Sc,Sc,Se],['Second principe : la variation d’entropie est la somme de l’entropie échangée et de l’entropie créée']),
+ eq('Un système reçoit le transfert thermique '+Q+' d’un thermostat de température '+Text+'.',Se,FR(Q,Text),[Q+' '+Text,FR(Text,Q),FR(Q,T)+' (système)'],['L’entropie échangée est le transfert thermique reçu divisé par la température du thermostat']),
+ tq('L’entropie échangée s’écrit '+Se+' = '+FR(Q,Text)+'.','Que représente '+Text+' ?','La température du thermostat',['La température du système','La température initiale du système','La température finale du système'],['C’est la température de l’extérieur, jamais celle du système.','Les deux ne coïncident que si la transformation est réversible']),
+ eq('Un système reçoit les transferts thermiques '+Qi+' de plusieurs thermostats de températures '+Texti+'.',Se,'Σ '+FR(Qi,Texti),[FR('Σ '+Qi,'Σ '+Texti),'Σ '+Qi+' '+Texti,FR('Σ '+Qi,T)],['On ajoute les contributions de chaque thermostat, chacune avec sa propre température']),
+ tq(SP,'Que vaut '+Sc+' pour une transformation réversible ?',Sc+' = 0',[Sc+' &gt; 0',Sc+' &lt; 0',Sc+' = '+Se],['Une transformation réversible ne crée pas d’entropie']),
+ tq(SP,'Que vaut '+Sc+' pour une transformation irréversible ?',Sc+' &gt; 0',[Sc+' = 0',Sc+' &lt; 0',Sc+' = '+dS],['Les irréversibilités créent de l’entropie : '+Sc+' est strictement positive']),
+ tq('À la fin d’un bilan entropique, un calcul donne '+Sc+' &lt; 0.','Que faut-il en conclure ?','C’est impossible : le calcul contient une erreur',['La transformation est réversible','La transformation est irréversible','Le système a cédé de l’entropie'],[Sc+' ≥ 0 toujours.','Erreurs fréquentes : un signe oublié ou une température laissée en °C']),
+ tq(S+' est une fonction d’état.','De quoi dépend '+dS+' ?','Des états d’équilibre initial et final seulement',['Du chemin suivi','De la durée de la transformation','Du nombre de thermostats'],[dS+' = '+sb('S','2')+' − '+sb('S','1')+' ne dépend pas de la transformation suivie entre les deux états']),
+ tq(dS+' ne dépend que des états initial et final.','Est-ce aussi le cas de '+Se+' et de '+Sc+' ?','Non : elles dépendent du chemin suivi',['Oui : ce sont aussi des fonctions d’état','Oui pour '+Sc+', non pour '+Se,'Oui pour '+Se+', non pour '+Sc],['Seule leur somme '+dS+' est indépendante du chemin suivi']),
+ eq('Un système est la réunion de deux sous-systèmes dont les entropies varient de '+dS1+' et '+dS2+'.',dS,dS1+' + '+dS2,[dS1+' − '+dS2,dS1+' × '+dS2,FR(dS1+' + '+dS2,'2')],['L’entropie est extensive : les variations d’entropie des sous-systèmes s’ajoutent']),
+ tq('Un système cède de l’énergie thermique à un thermostat.','Quel est le signe de '+Se+' ?','Négatif',['Positif','Nul','On ne peut pas savoir'],[Q+' &lt; 0 quand le système cède de l’énergie, et '+Text+' &gt; 0 : '+Se+' = '+FR(Q,Text)+' &lt; 0']),
+ eq('Un système subit une transformation adiabatique.',Se,'0',[dS,Sc,FR(W,Text)],['Adiabatique : '+Q+' = 0, donc '+Se+' = '+FR(Q,Text)+' = 0']),
+ tq('Un système reçoit effectivement de l’énergie thermique.','Quel est le signe de '+Q+' ?','Positif',['Négatif','Nul','Il dépend de la température'],['Convention : '+Q+' est compté positivement quand le système reçoit de l’énergie']),
+ tq('On cherche à interpréter l’entropie d’un système.','Que mesure-t-elle, qualitativement ?','Le désordre microscopique du système',['Son énergie cinétique','Sa température','Sa masse'],['Plus les molécules sont libres et agitées, plus l’entropie est grande']),
+ tq('On compare l’entropie d’une mole d’un même corps pur sous ses trois états.','Quel est le classement, de la plus petite à la plus grande ?','Solide, liquide, gaz',['Gaz, liquide, solide','Liquide, solide, gaz','Solide, gaz, liquide'],['Un gaz est plus désordonné qu’un liquide, lui-même plus désordonné qu’un solide cristallin']),
+ tq('Un système reçoit '+Q+' = 600 J d’un thermostat à 300 K.','Que vaut '+Se+' ?','+2,0 '+JK,['−2,0 '+JK,'+0,50 '+JK,'+1,8 × 10<sup>5</sup> '+JK],[Se+' = '+FR(Q,Text)+' = '+FR('600','300')+' = 2,0 '+JK]),
+ tq('Un système cède 900 J à un thermostat à 300 K.','Que vaut '+Se+' ?','−3,0 '+JK,['+3,0 '+JK,'−0,33 '+JK,'−2,7 × 10<sup>5</sup> '+JK],['Le système cède de l’énergie : '+Q+' = −900 J.',Se+' = '+FR('−900','300')+' = −3,0 '+JK]),
+ tq('Un système reçoit 600 J d’un thermostat à 27 °C.','Que vaut '+Se+' ?','2,0 '+JK,['22 '+JK,'0,045 '+JK,'1,6 × 10<sup>4</sup> '+JK],['La température doit être en kelvins : 27 °C = 300 K.',Se+' = '+FR('600','300')+' = 2,0 '+JK]),
+ tq('Dans '+Se+' = '+FR(Q,Text)+', on utilise la température du thermostat.','Dans quel cas est-elle égale à celle du système à tout instant ?','Quand la transformation est réversible',['Quand la transformation est adiabatique','Quand le système est un gaz parfait','Jamais'],['Une transformation réversible n’admet aucune discontinuité de température : '+T+' = '+Text+' à tout instant']),
+];
+
+/* ================= Activité 1, niveau 3 : principe d'évolution, transformation isentropique ================= */
+const VIT='Une vitre sépare l’intérieur ('+T1+') de l’extérieur ('+T2+' &lt; '+T1+'), modélisés par deux thermostats. Le régime est stationnaire.';
+const A3=[
+ eq('Un système isolé n’échange rien avec l’extérieur.',Se,'0',[dS,Sc,FR(Q,T)],['Système isolé : '+Q+' = 0, donc '+Se+' = 0']),
+ tq('On applique le second principe à un système isolé.','Qu’obtient-on ?',dS+' = '+Sc+' ≥ 0',[dS+' = '+Se+' ≥ 0',dS+' = 0',dS+' = '+Sc+' ≤ 0'],[Se+' = 0 pour un système isolé, et '+Sc+' ≥ 0']),
+ tq('On suit l’entropie d’un système isolé au cours du temps.','Comment évolue-t-elle ?','Elle ne peut que croître',['Elle ne peut que décroître','Elle reste toujours constante','Elle croît ou décroît selon le cas'],[dS+' = '+Sc+' ≥ 0 pour un système isolé']),
+ tq('On dit que le second principe est un principe d’évolution.','Pourquoi ?','Il fixe le sens des transformations, ce que le premier principe ne fait pas',['Il impose la conservation de l’énergie','Il donne la durée des transformations','Il ne concerne que les gaz parfaits'],['L’entropie d’un système isolé ne peut que croître : le second principe distingue le futur du passé']),
+ tq('On lit parfois : « '+dS+' ≥ 0 ».','Pour quel système cette inégalité est-elle vraie ?','Pour un système isolé seulement',['Pour tout système fermé','Pour un gaz parfait seulement','Pour tout système qui reçoit de l’énergie'],['Pour un système quelconque, '+dS+' peut être négative.','C’est '+Sc+' qui est toujours positive ou nulle']),
+ tq('De l’eau gèle dans un congélateur.','Que fait son entropie ?','Elle diminue, sans contredire le second principe',['Elle augmente, comme toujours','Elle diminue : le second principe est mis en défaut','Elle reste constante'],['L’eau s’ordonne en gelant : son entropie diminue.','Elle n’est pas isolée : seule '+Sc+' doit être positive ou nulle']),
+ tq(SP,'Quelle grandeur est toujours positive ou nulle ?',Sc,[dS,Se,'Les trois'],[Sc+' &gt; 0 si la transformation est irréversible, '+Sc+' = 0 si elle est réversible']),
+ tq('Un système isolé a atteint son état d’équilibre.','Que peut-on dire de son entropie ?','Elle est maximale',['Elle est minimale','Elle est nulle','Elle continue de croître'],['L’entropie d’un système isolé croît tant qu’il évolue : à l’équilibre, elle ne peut plus augmenter']),
+ sq(deuxCorps({q:1}),'L’ensemble {corps (1) + corps (2)} est isolé ; le transfert thermique va du chaud vers le froid.','Quel est le signe de '+dS+' de l’ensemble ?','Positif',['Négatif','Nul','On ne peut pas savoir'],['L’ensemble est isolé et la transformation est irréversible : '+dS+' = '+Sc+' &gt; 0']),
+ sq(deuxCorps({q:1}),'L’ensemble est isolé ; le corps (1), plus chaud, cède de l’énergie au corps (2).','Quel est le signe de '+dS+' du corps (1) seul ?','Négatif',['Positif','Nul','Le même que celui de l’ensemble'],['Le corps (1) refroidit : son entropie diminue.','Il n’est pas isolé : cela ne contredit pas le second principe']),
+ sq(jgl(),'Détente de Joule Gay-Lussac : le gaz envahit tout le volume de l’enceinte rigide et calorifugée.','Que peut-on dire de '+dS+' du gaz ?','Elle est positive et égale à '+Sc,['Elle est nulle','Elle est négative','Elle est égale à '+Se],['Le gaz est isolé : '+Se+' = 0, donc '+dS+' = '+Sc+'.','La détente est irréversible : '+Sc+' &gt; 0']),
+ tq('On imagine le film à l’envers de la détente de Joule Gay-Lussac : le gaz retourne seul à gauche.','À quoi correspondrait-il ?',Sc+' &lt; 0 : c’est impossible',[Sc+' = 0 : c’est une transformation réversible',Sc+' &gt; 0 : c’est possible','Une violation du premier principe'],['Pour le gaz isolé, le retour donnerait '+dS+' = '+Sc+' &lt; 0, ce que le second principe interdit']),
+ sq(vitre(),VIT,'Que valent '+dU+' et '+dS+' de la vitre pendant une durée donnée ?','Elles sont nulles toutes les deux',[dU+' = 0 mais '+dS+' &gt; 0',dU+' &gt; 0 et '+dS+' &gt; 0','Elles sont négatives toutes les deux'],['En régime stationnaire, les grandeurs d’état de la vitre ne dépendent pas du temps : '+U+' et '+S+' sont constantes']),
+ sq(vitre(),VIT+' La vitre reçoit '+Q1+' de l’intérieur et '+Q2+' de l’extérieur.','Que donne le premier principe appliqué à la vitre ?',Q1+' + '+Q2+' = 0',[Q1+' = '+Q2,Q1+' − '+Q2+' = 0',Q1+' '+Q2+' = 0'],[dU+' = 0 et '+W+' = 0 (parois immobiles) : '+dU+' = '+Q1+' + '+Q2+' = 0']),
+ sq(vitre(),VIT+' La vitre reçoit '+Q1+' de l’intérieur et '+Q2+' de l’extérieur.','Que donne le second principe appliqué à la vitre ?',FR(Q1,T1)+' + '+FR(Q2,T2)+' + '+Sc+' = 0',[FR(Q1,T1)+' + '+FR(Q2,T2)+' = '+Sc,FR(Q1+' + '+Q2,T1+' + '+T2)+' + '+Sc+' = 0',FR(Q1,T2)+' + '+FR(Q2,T1)+' + '+Sc+' = 0'],[dS+' = 0 en régime stationnaire.',dS+' = '+Se+' + '+Sc+' avec '+Se+' = '+FR(Q1,T1)+' + '+FR(Q2,T2)]),
+ sq(vitre(),VIT+' Les deux principes donnent '+Q2+' = −'+Q1+' et '+Q1+' '+par(FR('1',T1)+' − '+FR('1',T2))+' = −'+Sc+'.','Que peut-on conclure ?',Q1+' ≥ 0 : l’énergie traverse la vitre du chaud vers le froid',[Q1+' ≤ 0 : l’énergie va du froid vers le chaud',Q1+' = 0 : la vitre est isolante','Le sens du transfert est indéterminé'],[FR('1',T1)+' − '+FR('1',T2)+' &lt; 0 car '+T1+' &gt; '+T2+', et −'+Sc+' ≤ 0.','Donc '+Q1+' ≥ 0 : le second principe impose le sens du transfert thermique']),
+ tq('Un système subit une transformation adiabatique.','Que donne le second principe ?',dS+' = '+Sc+' ≥ 0',[dS+' = 0',dS+' = '+Se,dS+' ≤ 0'],['Adiabatique : '+Q+' = 0 donc '+Se+' = 0']),
+ eq('Un système subit une transformation adiabatique et réversible.',dS,'0',[Sc,Se,FR(Q,Text)],['Adiabatique : '+Se+' = 0. Réversible : '+Sc+' = 0']),
+ tq('Une transformation se fait à entropie constante.','Comment la nomme-t-on ?','Isentropique',['Isotherme','Adiabatique','Isenthalpique'],['Une transformation adiabatique et réversible est isentropique']),
+ tq('Un système subit une transformation adiabatique irréversible.','Que peut-on dire de '+dS+' ?','Elle est strictement positive',['Elle est nulle','Elle est strictement négative','Elle est égale à '+Se],[Se+' = 0 (adiabatique) et '+Sc+' &gt; 0 (irréversible)']),
+ eq('Un système subit une transformation réversible au contact d’un seul thermostat de température '+T0+', dont il reçoit '+Q+'.',dS,FR(Q,T0),['0',Q+' '+T0,FR(T0,Q)],['Réversible : '+Sc+' = 0.',dS+' = '+Se+' = '+FR(Q,T0)]),
+ tq('On comprime brutalement un gaz dans un cylindre calorifugé.','La transformation est-elle isentropique ?','Non : elle crée de l’entropie',['Oui : elle est adiabatique','Oui : toute compression est isentropique','Non : son entropie diminue'],['Adiabatique ne suffit pas : il faut aussi que la transformation soit réversible.','Une compression brutale est irréversible : '+dS+' = '+Sc+' &gt; 0']),
+ eq('Un système décrit un cycle : il revient à son état initial.',dS,'0',[Sc,Se,Se+' − '+Sc],[S+' est une fonction d’état : sa variation est nulle quand l’état final est identique à l’état initial']),
+];
+
+/* ================= Activité 2, niveau 1 : variation d'entropie avec les expressions fournies ================= */
+const GTV=nw(dS+' = '+n+' '+CVm+' '+ln(T2,T1))+' '+nw('+ '+n+' '+R+' '+ln(V2,V1)), GTP=nw(dS+' = '+n+' '+CPm+' '+ln(T2,T1))+' '+nw('− '+n+' '+R+' '+ln(P2,P1)), GPV=nw(dS+' = '+n+' '+CVm+' '+ln(P2,P1))+' '+nw('+ '+n+' '+CPm+' '+ln(V2,V1));
+const PCD=nw(dS+' = '+m+' '+c+' '+ln(T2,T1)), CHE=nw(dS+' = '+FR(m+' '+L12,T)), GP='Gaz parfait. On donne : ', PC='Phase condensée. On donne : ', CE='Changement d’état à la température '+T+'. On donne : ';
+const B1=[
+ tq('Pour un gaz parfait, trois expressions de '+dS+' sont fournies : en variables ('+T+', '+V+'), ('+T+', '+P+') et ('+P+', '+V+').','On connaît '+T+' et '+V+' au début et à la fin. Laquelle choisir ?','Celle en variables ('+T+', '+V+')',['Celle en variables ('+T+', '+P+')','Celle en variables ('+P+', '+V+')','Aucune : il manque la pression'],['On choisit le couple de variables dont on connaît les valeurs initiale et finale']),
+ tq('Pour un gaz parfait, trois expressions de '+dS+' sont fournies : en variables ('+T+', '+V+'), ('+T+', '+P+') et ('+P+', '+V+').','On connaît '+T+' et '+P+' au début et à la fin. Laquelle choisir ?','Celle en variables ('+T+', '+P+')',['Celle en variables ('+T+', '+V+')','Celle en variables ('+P+', '+V+')','Aucune : il manque le volume'],['On choisit le couple de variables dont on connaît les valeurs initiale et finale']),
+ eq(GP+GTV+'. La transformation est isotherme, de '+V1+' à '+V2+'.',dS,n+' '+R+' '+ln(V2,V1),[n+' '+CVm+' '+ln(V2,V1),n+' '+R+' '+ln(V1,V2),'0'],['Isotherme : '+T2+' = '+T1+', donc '+ln(T2,T1)+' = ln 1 = 0']),
+ eq(GP+GTP+'. La transformation est isotherme, de '+P1+' à '+P2+'.',dS,'−'+n+' '+R+' '+ln(P2,P1),[n+' '+R+' '+ln(P2,P1),'−'+n+' '+CPm+' '+ln(P2,P1),'0'],['Isotherme : '+ln(T2,T1)+' = 0. Il reste le terme en pression, avec son signe']),
+ eq(GP+GTV+'. La transformation est isochore, de '+T1+' à '+T2+'.',dS,n+' '+CVm+' '+ln(T2,T1),[n+' '+R+' '+ln(T2,T1),n+' '+CVm+' '+par(T2+' − '+T1),'0'],['Isochore : '+V2+' = '+V1+', donc '+ln(V2,V1)+' = 0']),
+ eq(GP+GTP+'. La transformation est isobare, de '+T1+' à '+T2+'.',dS,n+' '+CPm+' '+ln(T2,T1),[n+' '+CVm+' '+ln(T2,T1),n+' '+CPm+' '+par(T2+' − '+T1),'−'+n+' '+R+' '+ln(T2,T1)],['Isobare : '+P2+' = '+P1+', donc '+ln(P2,P1)+' = 0']),
+ tq(GP+GTV+'. Le gaz subit une détente isotherme.','Quel est le signe de '+dS+' ?','Positif',['Négatif','Nul','Il dépend de '+CVm],['Détente : '+V2+' &gt; '+V1+', donc '+ln(V2,V1)+' &gt; 0.','Le gaz occupe plus de place : son désordre augmente']),
+ tq(GP+GTV+'. Le gaz subit une compression isotherme.','Quel est le signe de '+dS+' ?','Négatif',['Positif','Nul','Il dépend de '+CVm],['Compression : '+V2+' &lt; '+V1+', donc '+ln(V2,V1)+' &lt; 0']),
+ tq(GP+GTV+'. On chauffe le gaz à volume constant.','Quel est le signe de '+dS+' ?','Positif',['Négatif','Nul','Il dépend de '+R],[T2+' &gt; '+T1+' donc '+ln(T2,T1)+' &gt; 0 : l’agitation thermique augmente']),
+ tq(GP+GTV+'. Une mole de gaz voit son volume doubler à température constante ('+R+' = 8,31 '+JK+'·mol<sup>−1</sup>, ln 2 = 0,69).','Que vaut '+dS+' ?','5,8 '+JK,['12 '+JK,'17 '+JK,'−5,8 '+JK],[dS+' = '+n+' '+R+' ln 2 = 1,0 × 8,31 × 0,69 = 5,8 '+JK]),
+ tq('Pour un gaz parfait, trois expressions de '+dS+' sont fournies, en variables ('+T+', '+V+'), ('+T+', '+P+') et ('+P+', '+V+').','Donnent-elles la même valeur de '+dS+' pour une même transformation ?','Oui : elles sont équivalentes',['Non : chacune correspond à une transformation différente','Seulement pour une transformation isotherme','Seulement pour une transformation réversible'],['On passe de l’une à l’autre avec '+P+' '+V+' = '+n+' '+R+' '+T+' et la relation de Mayer.',S+' est une fonction d’état : '+dS+' ne dépend que des états extrêmes']),
+ eq('Une phase condensée de masse '+m+' et de capacité thermique massique '+c+' passe de '+T1+' à '+T2+'.',dS,m+' '+c+' '+ln(T2,T1),[m+' '+c+' '+par(T2+' − '+T1),m+' '+c+' '+ln(T1,T2),FR(m+' '+c,T2+' − '+T1)],['Expression fournie pour une phase condensée idéale : '+PCD]),
+ tq(PC+PCD+'.','Dans quelle unité doivent être les températures ?','En kelvins',['En degrés Celsius','Peu importe : c’est un rapport','En kelvins seulement si '+T2+' &lt; '+T1],['Ce sont des rapports de températures absolues : ln '+FR('373','293')+' ≠ ln '+FR('100','20')]),
+ tq(PC+PCD+'. On chauffe de l’eau de 20 °C à 100 °C.','Quel rapport faut-il écrire dans le logarithme ?',FR('373','293'),[FR('100','20'),FR('293','373'),FR('20','100')],['Les températures doivent être en kelvins : 20 °C = 293 K et 100 °C = 373 K.','Le rapport est '+FR(T2,T1)+', température finale au numérateur']),
+ tq(PC+PCD+'. Le corps refroidit.','Quel est le signe de '+dS+' ?','Négatif',['Positif','Nul','Il dépend de la masse'],[T2+' &lt; '+T1+' donc '+ln(T2,T1)+' &lt; 0 : l’agitation thermique diminue']),
+ tq(PC+PCD+'.','De quoi dépend l’entropie d’une phase condensée idéale ?','De la température seulement',['De la pression seulement','De la température et de la pression','Du volume seulement'],['Une phase condensée idéale est incompressible et indilatable : seule la température intervient']),
+ tq(PC+PCD+'.','Quelle est l’unité du produit '+m+' '+c+' ?',JK+', comme l’entropie',['J','J·K<sup>−1</sup>·kg<sup>−1</sup>','J·kg<sup>−1</sup>'],['Le logarithme est sans dimension : '+m+' '+c+' a la même unité que '+dS+'.',C+' = '+m+' '+c+' est la capacité thermique du corps']),
+ eq('Une masse '+m+' de corps pur passe entièrement de la phase (1) à la phase (2), à la température '+T+' constante. La chaleur latente est '+L12+'.',dS,FR(m+' '+L12,T),[m+' '+L12+' '+T,FR(m+' '+L12,'Δ'+T),m+' '+L12],['Expression admise : '+dS+' = '+FR('Δ'+it('H'),T)+' = '+FR(m+' '+L12,T)]),
+ tq(CE+CHE+'. Un solide fond.','Quel est le signe de '+dS+' ?','Positif',['Négatif','Nul','Il dépend de la température'],[Lf+' &gt; 0 : '+dS+' &gt; 0.','Le liquide est plus désordonné que le solide']),
+ eq('Une masse '+m+' d’eau liquide gèle entièrement à la température '+Tf+'. On donne '+CHE+'.',dS,'−'+FR(m+' '+Lf,Tf),[FR(m+' '+Lf,Tf),'−'+m+' '+Lf+' '+Tf,'0'],['La solidification est l’inverse de la fusion : '+sb('L','sol')+' = −'+Lf]),
+ tq(CE+CHE+'. Une vapeur se liquéfie.','Quel est le signe de '+dS+' ?','Négatif',['Positif','Nul','Il dépend de la pression'],[sb('L','liq')+' = −'+Lv+' &lt; 0.','La matière s’ordonne en passant de la vapeur au liquide']),
+ eq('Une masse '+m+' de corps pur est partiellement vaporisée à la température '+T+' : son titre en vapeur varie de Δ'+xv+'.',dS,FR(m+' Δ'+xv+' '+Lv,T),[FR(m+' '+Lv,T),FR(m+' '+Lv,'Δ'+xv+' '+T),m+' Δ'+xv+' '+Lv+' '+T],['Seule la masse '+m+' Δ'+xv+' change d’état : on remplace '+m+' par '+m+' Δ'+xv]),
+ se(escalier(),'De la glace à '+T1+' &lt; '+Tf+' est transformée en eau liquide à '+T2+'. Capacités thermiques massiques : '+cg+' (glace) et '+cl+' (eau liquide).',dS,m+' '+cg+' '+ln(Tf,T1)+' + '+FR(m+' '+Lf,Tf)+' + '+m+' '+cl+' '+ln(T2,Tf),[m+' '+cg+' '+ln(Tf,T1)+' + '+m+' '+cl+' '+ln(T2,Tf),m+' '+cl+' '+ln(T2,T1)+' + '+FR(m+' '+Lf,Tf),m+' '+cg+' '+ln(Tf,T1)+' + '+m+' '+Lf+' + '+m+' '+cl+' '+ln(T2,Tf)],['Chemin fictif en trois étapes : chauffage de la glace, fusion à '+Tf+', chauffage de l’eau liquide.','Chaque tronçon utilise la capacité thermique de la bonne phase']),
+ sq(escalier(),'Pour calculer '+dS+', on remplace la transformation réelle par un chemin fictif en trois étapes.','Pourquoi en a-t-on le droit ?',S+' est une fonction d’état',['La transformation est réversible','La transformation est adiabatique',S+' est extensive'],[dS+' ne dépend que des états initial et final : on choisit le chemin le plus simple à calculer']),
+ sq(escalier(),'Dans le chemin fictif, la fusion apporte le terme '+FR(m+' '+Lf,T)+'.','Quelle température faut-il y mettre ?','Celle du palier, '+Tf+', en kelvins',['La température initiale '+T1,'La température finale '+T2,'La moyenne de '+T1+' et '+T2],['Le changement d’état se fait à température constante : celle du palier de fusion']),
+ tq(CE+CHE+'. Une masse de 1,0 kg de glace fond à 273 K ('+Lf+' = 335 kJ·kg<sup>−1</sup>).','Que vaut '+dS+' ?','1,2 kJ·K<sup>−1</sup>',['0,81 kJ·K<sup>−1</sup>','335 kJ·K<sup>−1</sup>','9,1 × 10<sup>4</sup> kJ·K<sup>−1</sup>'],[dS+' = '+FR(m+' '+Lf,Tf)+' = '+FR('1,0 × 335','273')+' = 1,2 kJ·K<sup>−1</sup>']),
+];
+
+/* ================= Activité 2, niveau 2 : entropie échangée, entropie créée ================= */
+const JG='Détente de Joule Gay-Lussac d’un gaz parfait : '+T2+' = '+T1+' et '+V2+' = 2 '+V1+'.', TR='Un bloc ('+m+', '+c+'), initialement à '+T1+' &gt; '+T0+', est plongé dans un lac à '+T0+'.', ID='Deux corps identiques, de capacité thermique '+C+', initialement à '+T1+' et '+T2+', sont mis en contact dans une enceinte isolée.';
+const ISO=n+' moles de gaz parfait sont comprimées de façon isotherme et réversible, de '+V1+' à '+V2+', au contact d’un thermostat à '+T0+'.';
+const B2=[
+ tq('On réalise un bilan entropique.','Quelle est la première étape ?','Définir le système et ses états d’équilibre initial et final',['Calculer '+Sc,'Calculer '+Se,'Conclure sur la réversibilité'],['Méthode en quatre étapes : système et états, '+dS+', '+Se+', puis '+Sc+' et conclusion']),
+ eq('Dans un bilan entropique, on a calculé '+dS+' et '+Se+'.',Sc,dS+' − '+Se,[dS+' + '+Se,Se+' − '+dS,FR(dS,Se)],[dS+' = '+Se+' + '+Sc]),
+ tq('L’entropie échangée s’écrit '+Se+' = Σ '+FR(Qi,Texti)+'.','Comment obtient-on les transferts thermiques '+Qi+' ?','Par un bilan d’énergie (premier principe)',['Par le second principe','Ils sont toujours nuls','Par l’équation d’état du gaz parfait'],['Les '+Qi+' viennent du premier principe ou d’un bilan enthalpique (chapitres TH1 et TH2)']),
+ se(jgl(),JG+' On donne '+GTV+'.',dS,n+' '+R+' '+ln2,[n+' '+CVm+' '+ln2,'0','−'+n+' '+R+' '+ln2],[ln(T2,T1)+' = 0 et '+ln(V2,V1)+' = ln 2']),
+ se(jgl(),JG+' L’enceinte est rigide et calorifugée.',Se,'0',[n+' '+R+' '+ln2,FR(Q,T1)+' ≠ 0','−'+n+' '+R+' '+ln2],['Parois calorifugées : '+Q+' = 0, donc '+Se+' = 0']),
+ se(jgl(),JG+' On a trouvé '+dS+' = '+n+' '+R+' '+ln2+' et '+Se+' = 0.',Sc,n+' '+R+' '+ln2,['0','−'+n+' '+R+' '+ln2,'2 '+n+' '+R],[Sc+' = '+dS+' − '+Se+' = '+n+' '+R+' '+ln2+' &gt; 0 : la détente est irréversible']),
+ sq(jgl(),JG+' On trouve '+Sc+' = '+n+' '+R+' '+ln2+' &gt; 0.','Quelle est la cause de l’irréversibilité ?','L’inhomogénéité de pression à l’ouverture du robinet',['L’inhomogénéité de température','Les frottements du gaz sur les parois','Le transfert thermique avec l’extérieur'],['À l’ouverture, il y a le gaz d’un côté et le vide de l’autre']),
+ sq(lac(),TR,'Quelle est la température finale du bloc ?',T0,[FR(T1+' + '+T0,'2'),T1,'0'],['Le lac est un thermostat : sa température ne change pas.','À l’équilibre thermique, le bloc est à la température du lac']),
+ se(lac(),TR+' On donne '+PCD+'.',dS+' (bloc)',m+' '+c+' '+ln(T0,T1),[m+' '+c+' '+ln(T1,T0),m+' '+c+' '+par(T0+' − '+T1),FR(m+' '+c+' '+par(T0+' − '+T1),T0)],['État initial '+T1+', état final '+T0+' : le rapport est '+FR(T0,T1)]),
+ se(lac(),TR+' L’ensemble évolue sous pression constante : '+Q+' = Δ'+it('H')+'.',Q+' (reçu par le bloc)',m+' '+c+' '+par(T0+' − '+T1),[m+' '+c+' '+par(T1+' − '+T0),m+' '+c+' '+ln(T0,T1),'0'],['Phase condensée sous pression constante : '+Q+' = Δ'+it('H')+' = '+m+' '+c+' '+par(sb('T','final')+' − '+sb('T','initial'))+'.','Il est négatif : le bloc cède de l’énergie au lac']),
+ se(lac(),TR+' Le bloc reçoit '+Q+' = '+m+' '+c+' '+par(T0+' − '+T1)+'.',Se,FR(m+' '+c+' '+par(T0+' − '+T1),T0),[FR(m+' '+c+' '+par(T0+' − '+T1),T1),m+' '+c+' '+ln(T0,T1),FR(m+' '+c+' '+par(T1+' − '+T0),T0)],[Se+' = '+FR(Q,Text)+' avec '+Text+' = '+T0+', la température du thermostat']),
+ sq(lac(),TR+' On calcule '+Se+' = '+FR(Q,Text)+'.','Quelle température faut-il mettre au dénominateur ?',T0+', celle du lac',[T1+', celle du bloc au départ','La moyenne de '+T1+' et '+T0,'La température du bloc à chaque instant'],['C’est toujours la température du thermostat, jamais celle du système']),
+ sq(lac(),TR,'Quel est le signe de '+dS+' du bloc ?','Négatif',['Positif','Nul','Le second principe l’interdit'],['Le bloc refroidit : '+ln(T0,T1)+' &lt; 0.','Aucune contradiction : le bloc n’est pas isolé']),
+ sq(lac(),TR,'Quel est le signe de '+Sc+' ?','Positif',['Négatif','Nul','Il dépend de la masse du bloc'],['La trempe est irréversible : '+Sc+' &gt; 0']),
+ sq(lac(),TR+' On trouve '+Sc+' &gt; 0.','Quelle est la cause de l’irréversibilité ?','L’écart de température entre le bloc et le lac',['Une inhomogénéité de pression','Les frottements de l’eau sur le bloc','Le lac n’est pas un vrai thermostat'],['Le transfert thermique s’effectue sous un écart de température fini : inhomogénéité de température']),
+ tq('Un bilan entropique donne '+dS+' = −111 '+JK+' et '+Se+' = −126 '+JK+'.','Que vaut '+Sc+' ?','+15 '+JK,['−15 '+JK,'−237 '+JK,'+237 '+JK],[Sc+' = '+dS+' − '+Se+' = −111 − (−126) = +15 '+JK]),
+ tq('Un bilan entropique donne '+dS+' = +5,0 '+JK+' et '+Se+' = +5,0 '+JK+'.','Que peut-on dire de la transformation ?','Elle est réversible',['Elle est irréversible','Elle est impossible','Elle est adiabatique'],[Sc+' = '+dS+' − '+Se+' = 0']),
+ tq('Un bilan entropique donne '+dS+' = +2 '+JK+' et '+Se+' = +3 '+JK+'.','Que faut-il conclure ?',Sc+' &lt; 0 : il y a une erreur',['La transformation est réversible','La transformation est irréversible','Le système est isolé'],[Sc+' = 2 − 3 = −1 '+JK+' &lt; 0 : impossible']),
+ sq(lac(),'Cette fois, le bloc est initialement plus froid que le lac ('+T1+' &lt; '+T0+') : le lac le réchauffe.','Quel est le signe de '+Sc+' ?','Positif aussi',['Négatif','Nul','Opposé à celui de la trempe'],['Dans les deux cas, le transfert thermique se fait sous un écart de température : la transformation est irréversible']),
+ eq(ISO,Sc,'0',[n+' '+R+' '+ln(V2,V1),'−'+n+' '+R+' '+ln(V2,V1),FR(Q,T0)],['La transformation est réversible : elle ne crée pas d’entropie']),
+ eq(ISO+' On donne '+GTV+'.',Se,n+' '+R+' '+ln(V2,V1),['0','−'+n+' '+R+' '+ln(V2,V1),n+' '+CVm+' '+ln(V2,V1)],['Réversible : '+Sc+' = 0, donc '+Se+' = '+dS+'.','Isotherme : '+dS+' = '+n+' '+R+' '+ln(V2,V1)+', négative pour une compression']),
+ eq(ISO+' Le gaz reçoit le travail '+W+'.',Q,'−'+W,[W,'0',n+' '+CVm+' '+T0],['Gaz parfait à température constante : '+dU+' = 0.',dU+' = '+W+' + '+Q+', donc '+Q+' = −'+W]),
+ se(deuxCorps({id:1}),ID+' Bilan d’énergie de l’ensemble : '+C+' ('+TF+' − '+T1+') + '+C+' ('+TF+' − '+T2+') = 0.',TF,FR(T1+' + '+T2,'2'),[T1+' + '+T2,'√('+T1+' '+T2+')',T1+' − '+T2],['Bilan d’énergie de l’ensemble isolé : '+C+' ('+TF+' − '+T1+') + '+C+' ('+TF+' − '+T2+') = 0']),
+ se(deuxCorps({id:1}),ID+' La température finale est '+TF+'. On donne, pour chaque corps, '+dS+' = '+C+' ln '+FR(sb('T','final'),sb('T','initial'))+'.',dS+' (ensemble)',C+' ln '+FR(pw(TF,'2'),T1+' '+T2),[C+' ln '+FR(TF,T1+' '+T2),'2 '+C+' ln '+FR(T1,T2),'0'],['Extensivité : '+dS+' = '+C+' '+ln(TF,T1)+' + '+C+' '+ln(TF,T2)+'.','La somme de deux logarithmes est le logarithme du produit']),
+ sq(deuxCorps({id:1}),ID,'Que valent '+Se+' et '+Sc+' pour l’ensemble des deux corps ?',Se+' = 0 et '+Sc+' = '+dS+' &gt; 0',[Se+' = '+dS+' et '+Sc+' = 0',Se+' = 0 et '+Sc+' = 0',Se+' &gt; 0 et '+Sc+' &lt; 0'],['L’ensemble est isolé : '+Se+' = 0.','L’échange entre les deux corps se fait sous un écart de température : il est irréversible']),
+];
+
+/* ================= Activité 2, niveau 3 : lois de Laplace ================= */
+const AR='Un gaz parfait subit une transformation adiabatique réversible, de l’état ('+P1+', '+V1+', '+T1+') à l’état ('+P2+', '+V2+', '+T2+').', Vg=pw(V,g), gm1=g+' − 1', LPV=nw(P+' '+Vg+' = C<sup>te</sup>'), LTV=nw(T+' '+pw(V,gm1)+' = C<sup>te</sup>'), LTP=nw(pw(T,g)+' '+pw(P,'1 − '+g)+' = C<sup>te</sup>');
+const B3=[
+ tq('On veut appliquer une loi de Laplace.','Quelles conditions faut-il vérifier ?','Gaz parfait, transformation adiabatique et réversible',['Gaz parfait et transformation isotherme','Transformation adiabatique, pour n’importe quel fluide','Gaz parfait et transformation monobare'],['Trois conditions : gaz parfait, adiabatique, réversible']),
+ tq(AR,'Quelle est la loi de Laplace en variables ('+P+', '+V+') ?',LPV,[P+' '+V+' = C<sup>te</sup>',pw(P,g)+' '+V+' = C<sup>te</sup>',P+' '+pw(V,gm1)+' = C<sup>te</sup>'],['Loi de Laplace : le volume est élevé à la puissance '+g]),
+ tq(AR,'Quelle est la loi de Laplace en variables ('+T+', '+V+') ?',LTV,[T+' '+Vg+' = C<sup>te</sup>',pw(T,g)+' '+V+' = C<sup>te</sup>',T+' '+V+' = C<sup>te</sup>'],['On remplace '+P+' par '+FR(n+' '+R+' '+T,V)+' dans '+LPV]),
+ tq(AR,'Quelle est la loi de Laplace en variables ('+T+', '+P+') ?',LTP,[T+' '+pw(P,g)+' = C<sup>te</sup>',pw(T,g)+' '+pw(P,gm1)+' = C<sup>te</sup>',T+' '+pw(P,'1 − '+g)+' = C<sup>te</sup>'],['On remplace '+V+' par '+FR(n+' '+R+' '+T,P)+' dans '+LPV]),
+ eq('Les lois de Laplace font intervenir le coefficient '+g+' du gaz parfait.',g,FR(CPm,CVm),[FR(CVm,CPm),CPm+' − '+CVm,CPm+' + '+CVm],['Définition du chapitre TH2 : rapport des capacités thermiques à pression et à volume constants']),
+ tq('On considère le coefficient '+g+' = '+FR(CPm,CVm)+' d’un gaz parfait.','Que peut-on dire de sa valeur ?','Elle est supérieure à 1',['Elle est inférieure à 1','Elle est égale à 1','Elle est négative'],['Relation de Mayer : '+CPm+' = '+CVm+' + '+R+' &gt; '+CVm]),
+ tq('On veut établir la loi de Laplace '+LPV+'.','Quel est le point de départ ?',dS+' = 0, avec l’expression fournie en variables ('+P+', '+V+')',[dU+' = 0, avec la première loi de Joule',Q+' = '+W,P+' '+V+' = '+n+' '+R+' '+T+' seulement'],['Adiabatique et réversible : la transformation est isentropique.','On écrit '+dS+' = 0 avec l’expression en ('+P+', '+V+')']),
+ tq('Pour une transformation isentropique : '+n+' '+CVm+' '+ln(P2,P1)+' + '+n+' '+CPm+' '+ln(V2,V1)+' = 0.','Qu’en déduit-on ?',P2+' '+pw(V2,g)+' = '+P1+' '+pw(V1,g),[P2+' '+V2+' = '+P1+' '+V1,pw(P2,g)+' '+V2+' = '+pw(P1,g)+' '+V1,P2+' '+pw(V1,g)+' = '+P1+' '+pw(V2,g)],['On divise par '+n+' '+CVm+' : '+ln(P2,P1)+' + '+g+' '+ln(V2,V1)+' = 0.','Soit ln '+FR(P2+' '+pw(V2,g),P1+' '+pw(V1,g))+' = 0']),
+ tq('On part de '+LPV+' et l’on veut obtenir '+LTV+'.','Que remplace-t-on ?',P+' par '+FR(n+' '+R+' '+T,V),[V+' par '+FR(n+' '+R+' '+T,P),T+' par '+FR(P+' '+V,n+' '+R),g+' par '+gm1],[FR(n+' '+R+' '+T,V)+' '+Vg+' = C<sup>te</sup> donne '+T+' '+pw(V,gm1)+' = C<sup>te</sup>']),
+ tq('Les trois lois de Laplace s’écrivent « … = C<sup>te</sup> ».','La constante est-elle la même dans les trois lois ?','Non : chaque loi a sa propre constante',['Oui : c’est toujours '+n+' '+R,'Oui : elle vaut 1','Oui, pour une même transformation'],['Ne jamais écrire '+P+' '+Vg+' = '+T+' '+pw(V,gm1)+' : les deux constantes n’ont même pas la même unité']),
+ tq('Un gaz parfait subit une détente adiabatique brutale.','Peut-on appliquer une loi de Laplace ?','Non : la transformation n’est pas réversible',['Oui : elle est adiabatique','Oui : c’est un gaz parfait','Oui, mais seulement en variables ('+P+', '+V+')'],['Il manque la troisième condition : la réversibilité']),
+ tq('Un gaz parfait est comprimé lentement au contact d’un thermostat : la transformation est isotherme.','Quelle relation lie '+P+' et '+V+' ?',P+' '+V+' = C<sup>te</sup>',[LPV,P+' '+pw(V,gm1)+' = C<sup>te</sup>',FR(P,V)+' = C<sup>te</sup>'],['La transformation n’est pas adiabatique : pas de loi de Laplace.','À température constante, '+P+' '+V+' = '+n+' '+R+' '+T+' = C<sup>te</sup>']),
+ tq('Un gaz parfait subit une compression adiabatique réversible. On donne '+LTV+', avec '+g+' &gt; 1.','Que fait sa température ?','Elle augmente',['Elle diminue','Elle reste constante','Elle augmente puis diminue'],[V+' diminue et '+gm1+' &gt; 0 : '+pw(V,gm1)+' diminue, donc '+T+' augmente']),
+ tq('Un gaz parfait subit une détente adiabatique réversible. On donne '+LTV+'.','Que fait sa température ?','Elle diminue',['Elle augmente','Elle reste constante','Elle diminue puis augmente'],[V+' augmente : '+pw(V,gm1)+' augmente, donc '+T+' diminue']),
+ eq(AR+' On donne '+LPV+'.',P2,P1+' '+pw(par(FR(V1,V2)),g),[P1+' '+pw(par(FR(V2,V1)),g),P1+' '+FR(V1,V2),P1+' '+pw(par(FR(V1,V2)),gm1)],[P2+' '+pw(V2,g)+' = '+P1+' '+pw(V1,g)]),
+ eq(AR+' On donne '+LTV+'.',T2,T1+' '+pw(par(FR(V1,V2)),gm1),[T1+' '+pw(par(FR(V2,V1)),gm1),T1+' '+pw(par(FR(V1,V2)),g),T1+' '+FR(V1,V2)],[T2+' '+pw(V2,gm1)+' = '+T1+' '+pw(V1,gm1)]),
+ eq(AR+' On donne '+LTP+', soit '+pw(T2,g)+' '+pw(P2,'1 − '+g)+' = '+pw(T1,g)+' '+pw(P1,'1 − '+g)+'.',pw(par(FR(T2,T1)),g),pw(par(FR(P2,P1)),gm1),[pw(par(FR(P1,P2)),gm1),pw(par(FR(P2,P1)),g),FR(P2,P1)],[pw(par(FR(T2,T1)),g)+' = '+pw(par(FR(P1,P2)),'1 − '+g)+'.','Changer le signe de l’exposant revient à inverser le rapport : '+pw(par(FR(P1,P2)),'1 − '+g)+' = '+pw(par(FR(P2,P1)),gm1)]),
+ tq(AR+' On donne '+LPV+'. Le volume est divisé par 2.','Par combien la pression est-elle multipliée ?',pw('2',g),['2',pw('2',gm1),FR('1',pw('2',g))],[P2+' = '+P1+' '+pw(par(FR(V1,V2)),g)+' avec '+FR(V1,V2)+' = 2']),
+ tq('On comprime un gaz parfait avec le même rapport de volumes, soit de façon adiabatique réversible ('+LPV+', avec '+g+' &gt; 1), soit de façon isotherme ('+P+' '+V+' = C<sup>te</sup>).','Comment se comparent les pressions finales ?','Elle est plus grande pour la compression adiabatique',['Elle est plus grande pour la compression isotherme','Elles sont égales','Cela dépend du gaz'],['Adiabatique : '+P2+' = '+P1+' '+pw(par(FR(V1,V2)),g)+'. Isotherme : '+P2+' = '+P1+' '+FR(V1,V2)+'.','Avec '+g+' &gt; 1 et '+FR(V1,V2)+' &gt; 1, la première est plus grande']),
+ sq(wattIA(0),'Par un même point A du diagramme de Watt passent l’isotherme et l’adiabatique réversible d’un gaz parfait.','Comment se comparent les deux courbes ?','L’adiabatique réversible est plus raide que l’isotherme',['L’isotherme est plus raide que l’adiabatique réversible','Elles sont confondues','L’adiabatique réversible est une droite'],['Isotherme : '+P+' '+V+' = C<sup>te</sup>. Adiabatique réversible : '+LPV+' avec '+g+' &gt; 1 : la pression décroît plus vite']),
+ sq(wattIA(1),'Par un même point A du diagramme de Watt passent l’isotherme et l’adiabatique réversible d’un gaz parfait.','Laquelle est l’adiabatique réversible ?','La courbe 2, la plus pentue',['La courbe 1, la moins pentue','Les deux','Aucune des deux'],[LPV+' avec '+g+' &gt; 1 : en A, l’adiabatique réversible est plus raide que l’isotherme']),
+ tq('Dans un moteur Diesel, l’air (gaz parfait, '+g+' = 1,4) subit une compression adiabatique réversible : son volume est divisé par 16. On donne '+LTV+' et 16<sup>0,4</sup> = 3,0.','Par combien sa température est-elle multipliée ?','Par 3,0 environ',['Par 16','Par 6,4','Par 48'],[T2+' = '+T1+' '+pw(par(FR(V1,V2)),gm1)+' = '+T1+' × 16<sup>0,4</sup> = 3,0 '+T1]),
+ tq('Dans un moteur Diesel, il n’y a pas de bougie : le gazole s’enflamme seul quand il est injecté.','Pourquoi ?','La compression adiabatique a fortement élevé la température de l’air',['La compression isotherme a élevé la pression de l’air','Le gazole réagit avec les parois du cylindre','La détente adiabatique a refroidi l’air'],['Parti de 293 K, l’air comprimé seize fois atteint près de 900 K']),
+ eq('Un gaz parfait subit une transformation adiabatique, de '+T1+' à '+T2+'.',W,n+' '+CVm+' '+par(T2+' − '+T1),[n+' '+CPm+' '+par(T2+' − '+T1),n+' '+R+' '+par(T2+' − '+T1),'0'],['Adiabatique : '+Q+' = 0, donc '+W+' = '+dU+'.','Gaz parfait : '+dU+' = '+n+' '+CVm+' '+par(T2+' − '+T1)]),
+ tq('Dans un moteur, la compression est si rapide que le gaz n’a pas le temps d’échanger de l’énergie thermique avec les parois.','Comment la modélise-t-on ?','Par une transformation adiabatique',['Par une transformation isotherme','Par une transformation isobare','Par une transformation isochore'],['Pas d’échange thermique : '+Q+' = 0']),
+];
+
+const ACT={
+ principe:[{nom:'Réversible ou irréversible ?', c:A1},{nom:'Thermostat, entropie et second principe', c:A2},{nom:'Principe d’évolution et transformation isentropique', c:A3}],
+ bilan:[{nom:'Variation d’entropie', c:B1},{nom:'Entropie échangée, entropie créée', c:B2},{nom:'Lois de Laplace', c:B3}]
+};
+Object.values(ACT).forEach(L=>L.forEach(nv=>nv.c.forEach(q=>{ q.o.pr=q.o.pr.map(e=>e.replace(/\.$/,'')); })));
+return ACT;
+})();
+
+/* =====================================================================
    1 terdecies. EL3 — RÉGIME SINUSOÏDAL ÉTABLI (02/12/2026, liste validée par Thomas : « Go, implémente dans le jeu »)
    Trois activités : signal sinusoïdal et amplitude complexe (3 niveaux), impédances (5 niveaux, dont la puissance), résonance du RLC série (3 niveaux).
    Une seule idée par question, pas de calcul lourd de tête. Pas de filtre, pas de diagramme de Bode (hors programme).
@@ -4043,6 +4296,11 @@ const COMPETENCES=[
    {id:'enth', titre:'Enthalpie et calorimétrie', desc:'Enthalpie, transfert thermique d’une transformation monobare, relation de Mayer, bilans calorimétriques.', niveaux:TH2},
    {id:'etat', titre:'Changements d’état', desc:'Vocabulaire, diagramme (P, T), pression de vapeur saturante, diagramme de Clapeyron, théorème des moments.', niveaux:TH2B.etat},
    {id:'comb', titre:'Changement d’état et combustion', desc:'Chaleur latente, chemin en escalier, bilans avec changement d’état, pouvoirs calorifiques.', niveaux:TH2B.comb}
+  ]},
+ {id:'TH3', code:'TH3', titre:'Second principe',
+  exos:[
+   {id:'principe', titre:'Le second principe', desc:'Réversibilité, thermostat, entropie échangée et créée, principe d’évolution, transformation isentropique.', niveaux:TH3.principe},
+   {id:'bilan', titre:'Bilans entropiques et lois de Laplace', desc:'Variation d’entropie avec les expressions fournies, bilan entropique, lois de Laplace.', niveaux:TH3.bilan}
   ]},
  {id:'EL1', code:'EL1', titre:'Circuits électriques dans l’ARQS',
   exos:[
@@ -5103,7 +5361,7 @@ AVX(25,'TH1','Isotherme',null,
   ['Écrire le travail élémentaire et exprimer la pression '+avI_('P')+' du gaz en fonction de '+avI_('V')+'.','Intégrer pour obtenir le travail '+avI_('W')+' en fonction de '+avN('P_1')+', '+avN('V_1')+' et '+avN('V_2')+'.','Calculer '+avI_('W')+' en joules, avec son signe : c’est le code.'],'J','51c519edc4689139');
 
 const AVENT_DUREE=15*60, AV_T0=2000000000, AV_OFF=2000000000000;   // prog.avs<j>x<k> = AV_OFF + 1000 × k-ième réponse fausse saisie                        // prog.avt<j> = AV_T0 − heure de début (s) : la fusion par maximum garde le début le plus ancien
-const AV_EMO={C1:'🧪',M1:'📐',M2:'🍎',M3:'🎢',M4:'🪀',TH1:'🌡️',TH2:'🧊',EL1:'💡',EL2:'⚡'};   // un emoji par chapitre
+const AV_EMO={C1:'🧪',M1:'📐',M2:'🍎',M3:'🎢',M4:'🪀',TH1:'🌡️',TH2:'🧊',TH3:'🔥',EL1:'💡',EL2:'⚡'};   // un emoji par chapitre
 const avEmo=A=>AV_EMO[A.theme]||'🎁';
 const avChap=A=>{ const c=COMPETENCES.find(c=>c.code===A.theme); return c?c.titre:A.titre; };
 const avProf=()=>!!(EN_LIGNE&&session&&estProf(session.email));
