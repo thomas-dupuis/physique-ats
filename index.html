@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="cinq-version" content="20261209120636">
+<meta name="cinq-version" content="20261209123524">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14213d">
 <meta name="color-scheme" content="only light">
@@ -4580,7 +4580,7 @@ function accueil(){
   $('confL').style.display=EN_LIGNE?'inline':'none'; $('supB').style.display=EN_LIGNE&&session&&!estAdmin(session.email)?'inline':'none';
   $('raz').style.display=EN_LIGNE?'none':'inline';
   $('raz').textContent=RAZ;
-  if(INVITE()){ document.querySelector('#accueil .points').style.display='none'; ['classB','mDuel','mGestion','badgesB','aventB','profB','supB','renom','confL'].forEach(i=>{ const x=$(i); if(x) x.style.display='none'; });
+  if(INVITE()){ document.querySelector('#accueil .points').style.display='none'; ['classB','mDuel','mGestion','badgesB','profB','supB','renom','confL'].forEach(i=>{ const x=$(i); if(x) x.style.display='none'; });
     $('quiL').textContent='Mode'; $('qui').textContent='invité'; $('maClasse').textContent='Rien n’est enregistré'; $('sortir').textContent='Se connecter'; }
   else{ $('sortir').textContent='Se déconnecter'; $('quiL').textContent='Connecté :'; }
   montre('accueil');
@@ -5108,7 +5108,7 @@ const avEmo=A=>AV_EMO[A.theme]||'🎁';
 const avChap=A=>{ const c=COMPETENCES.find(c=>c.code===A.theme); return c?c.titre:A.titre; };
 const avProf=()=>!!(EN_LIGNE&&session&&estProf(session.email));
 const avTest=()=>!EN_LIGNE||avProf();                            // phase de test : toutes les cases ouvertes ; ni essais ni temps comptés pour le professeur
-const avVisible=()=>enATS()&&(AVENT_ELEVES||avTest()||(avJour()>=1&&avJour()<=25));   // classe ATS seulement ;   // élèves : bouton visible du 1er au 25 décembre inclus
+const avVisible=()=>!EN_LIGNE||(enATS()&&(AVENT_ELEVES||avTest()||(avJour()>=1&&avJour()<=25)));   // v96 : toujours visible dans la version sans comptes (toutes les cases ouvertes, rien n'est enregistré en ligne)   // classe ATS seulement ;   // élèves : bouton visible du 1er au 25 décembre inclus
 const avJour=()=>{ const d=new Date(); return d.getFullYear()===AVENT_AN&&d.getMonth()===11? d.getDate() : (d.getFullYear()>AVENT_AN? 99 : 0); };
 const avDebut=j=>prog['avt'+j]? AV_T0-prog['avt'+j] : 0;
 const avReste=j=>{ const d=avDebut(j); return d? d+AVENT_DUREE-Math.floor(Date.now()/1000) : AVENT_DUREE; };
@@ -5145,9 +5145,9 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) avQuitte(
 window.addEventListener('pagehide',avQuitte);
 function ecranAvent(){
   let h='';
-  for(let j=1;j<=25;j++){ const e=avEtat(j), A=AVENT[j];
-    h+='<button class="avc '+e+'" data-j="'+j+'"'+(A&&(e==='ouvert'||e==='gagne'||e==='perdu'||e==='passe')?'':' disabled')+'><b>'+j+'</b><span class="ave">'+(A?(avBloque(j)?'🔒':avEmo(A)):'')+'</span><small>'+(A?avChap(A):e==='vide'?'à venir':'')+'</small></button>'; }
-  $('avGrille').innerHTML=h; $('avInfo').textContent= (avProf()? 'Compte professeur : toutes les cases sont ouvertes. Les élèves voient le calendrier du 1er au 25 décembre. ' : avTest()? 'Version de test : toutes les cases sont ouvertes. ' : 'Une case par jour, à faire le jour même ; les jours passés restent consultables, avec leur correction. ')+'Une fois le défi commencé : 15 minutes et '+AVENT_ESSAIS+' essais pour entrer le code.';
+  for(let j=1;j<=25;j++){ let e=avEtat(j); const A=AVENT[j], inv=INVITE()&&e==='ouvert'; if(inv) e='ferme';     // v96 : l'invité voit le calendrier et lit les jours passés, mais la case du jour se joue avec un compte
+    h+='<button class="avc '+e+'" data-j="'+j+'"'+(A&&(e==='ouvert'||e==='gagne'||e==='perdu'||e==='passe')?'':' disabled')+'><b>'+j+'</b><span class="ave">'+(A?(inv||avBloque(j)?'🔒':avEmo(A)):'')+'</span><small>'+(inv?'avec un compte':A?avChap(A):e==='vide'?'à venir':'')+'</small></button>'; }
+  $('avGrille').innerHTML=h; $('avInfo').textContent= (INVITE()? 'Mode invité : tu peux consulter les cases des jours passés, avec leur correction. La case du jour se joue avec un compte. ' : avProf()? 'Compte professeur : toutes les cases sont ouvertes. Les élèves voient le calendrier du 1er au 25 décembre. ' : avTest()? 'Version de test : toutes les cases sont ouvertes. ' : 'Une case par jour, à faire le jour même ; les jours passés restent consultables, avec leur correction. ')+'Une fois le défi commencé : 15 minutes et '+AVENT_ESSAIS+' essais pour entrer le code.';
   $('avGagnB').style.display=avProf()?'flex':'none'; $('avGagnB').setAttribute('aria-expanded','false'); $('avGagn').innerHTML='';
   montre('aventE');
 }
