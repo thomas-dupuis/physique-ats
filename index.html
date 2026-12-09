@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="cinq-version" content="20261209012115">
+<meta name="cinq-version" content="20261209013238">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14213d">
 <meta name="color-scheme" content="only light">
@@ -617,7 +617,7 @@
       <p><b>5 questions</b> par niveau, <b>aucune erreur</b> permise. Tous les niveaux sont ouverts : jaune à faire, vert validé, vert foncé couronné.</p>
       <p>Refaire un niveau validé coche 5 nouvelles questions : la <b>couronne</b> s’obtient quand toutes sont réussies.</p>
       <h2>Points</h2>
-      <ul><li>Niveau validé : <b>10 points</b>.</li><li>Ensuite, chaque nouvelle question réussie pour la couronne : <b>1 point</b> (5 par série).</li><li>Couronne : <b>20 points</b> de plus.</li><li>Niveau déjà couronné : chaque série réussie rapporte encore <b>3 points</b>.</li><li>Série perdue sur une erreur : <b>−1 point</b>.</li><li>Duel gagné : <b>15 points</b>.</li><li>Duel abandonné : <b>−10 points</b>, et aucun point pour l’adversaire.</li></ul>
+      <ul><li>Niveau validé : <b>10 points</b>.</li><li>Ensuite, chaque nouvelle question réussie pour la couronne : <b>1 point</b> (5 par série).</li><li>Couronne : <b>20 points</b> de plus.</li><li>Niveau déjà couronné : chaque série réussie rapporte encore <b>3 points</b>.</li><li>Série perdue sur une erreur : <b>−1 point</b>.</li><li>Duel gagné : <b>15 points</b>.</li><li>Duel abandonné : <b>−10 points</b>, et aucun point pour l’adversaire.</li><li>Case du calendrier de l’Avent réussie : <b>10 points</b>.</li></ul>
     </div>
     <div class="compte" id="compte" style="display:none"><span><span id="quiL">Connecté :</span> <b id="qui"></b> <button class="lien" id="renom" type="button">modifier</button><small class="maClasse" id="maClasse"></small></span><button class="lien" id="sortir">Se déconnecter</button></div>
     <form class="renom" id="renomF" style="display:none"><input id="renomI" type="text" maxlength="60" autocomplete="name" aria-label="Prénom et nom"><button class="gros" type="submit">Enregistrer</button></form>
@@ -766,7 +766,7 @@
     <div class="haut"><button class="ferme" id="kRetour" aria-label="Retour">✕</button><h2 style="margin:0;flex:1">Classement</h2><button class="lien" id="kMaj">Actualiser</button></div>
     <select class="choixC" id="kChoix" aria-label="Classe affichée" style="display:none"></select>
     <div class="bloc rangs" id="kListe"></div>
-    <p class="note">Niveau validé : 10 points. Ensuite, chaque nouvelle question réussie pour la couronne : 1 point (5 par série). Couronne : 20 points de plus. Niveau déjà couronné : 3 points par série réussie. Série perdue sur une erreur : −1 point. Duel gagné : 15 points. Duel abandonné : −10 points.</p>
+    <p class="note">Niveau validé : 10 points. Ensuite, chaque nouvelle question réussie pour la couronne : 1 point (5 par série). Couronne : 20 points de plus. Niveau déjà couronné : 3 points par série réussie. Série perdue sur une erreur : −1 point. Duel gagné : 15 points. Duel abandonné : −10 points. Case du calendrier de l’Avent réussie : 10 points.</p>
   </section>
 
   <section class="ecran" id="jeu">
@@ -4414,7 +4414,8 @@ function serie5(exo,niv,cle,k){                               // 5 questions : d
 /* ---------- points ----------
    niveau validé : 10 ; ensuite 1 point par nouvelle question cochée (5 par série, la série de validation en coche déjà 5) ;
    couronne : +20 ; niveau déjà couronné : +3 par série réussie (compteur prog[cle+'_r'+k]) ; série perdue : −1 ; jamais sous 0 ; duel gagné : +15 (compteur prog.dv), sauf victoire sur abandon de l'adversaire (prog.dva) ; duel abandonné : −10 (prog.dab). Calculé à partir de la progression enregistrée : rien de plus à stocker. */
-const NBQ={}, PTS_DUEL=15, PTS_ABANDON=10, PTS_TP=15;
+const NBQ={}, PTS_DUEL=15, PTS_ABANDON=10, PTS_TP=15, PTS_AVENT=10;
+const avGagnees=P=>{ let n=0; for(let j=1;j<=25;j++) if((+P['av'+j]||0)>=10) n++; return n; };   // v93 : cases du calendrier de l'Avent réussies (code trouvé), 10 points chacune
 /* TP à la maison (07/12/2026) : 15 points par étoile ; meilleure réussite de chaque mission dans prog.tpTH2m1 … tpTH2m5 (0 à 3 étoiles, fusion par maximum). */
 const TP_MISSIONS=['m1','m2','m3','m4','m5'];
 /* v71 : plusieurs TP, rangés par thématique (code de THEMES) ; étoiles dans prog.tp<id>m1 … m5 */
@@ -4432,7 +4433,7 @@ function points(P,E){
   COMPETENCES.forEach(c=>c.exos.forEach(e=>{ const cle=c.id+'.'+e.id, mv=masqueV(P,cle,e.niveaux.length);
     for(let k=0;k<e.niveaux.length;k++) if(mv>>k&1){ const roi=(P[cle+'_c']||0)>>k&1, b=bits(P[cle+'_q'+k]||0);          // niveau couronné : on garde le nombre de questions cochées à l'époque, même si le niveau a été raccourci depuis
       s+=10+Math.max(0,(roi? b : Math.min(b,nbQ(c,e,k)))-5)+(roi? 20+3*(P[cle+'_r'+k]||0) : 0); } }));
-  return Math.max(0,s-Object.values(E||{}).reduce((a,b)=>a+(+b||0),0)+PTS_DUEL*Math.max(0,(P.dv||0)-(P.dva||0))-PTS_ABANDON*(P.dab||0)+PTS_TP*tpEtoiles(P));   // duel gagné : +15, sauf si l'adversaire a abandonné (prog.dva) ; duel abandonné : −10 (prog.dab)
+  return Math.max(0,s-Object.values(E||{}).reduce((a,b)=>a+(+b||0),0)+PTS_DUEL*Math.max(0,(P.dv||0)-(P.dva||0))-PTS_ABANDON*(P.dab||0)+PTS_TP*tpEtoiles(P)+PTS_AVENT*avGagnees(P));   // duel gagné : +15, sauf si l'adversaire a abandonné (prog.dva) ; duel abandonné : −10 (prog.dab)
 }
 function bilan(P,E){                                             // niveaux validés, couronnes, échecs (affichés dans le classement)
   let niv=0, cour=0;
@@ -5167,7 +5168,7 @@ function avMaj(msg,cls){
   $('avDepart').style.display=attente&&!bloq?'block':'none'; $('avCorps').style.display=attente?'none':'block';
   $('avSchema').style.display=AVENT[avCase].schema?'block':'none'; $('avF').style.display=fini?'none':'flex';
   if(fini){ $('avMsg').className='msg '+(e==='gagne'?'ok':lect?'':'ko');
-    $('avMsg').textContent= lect?'Ce jour est passé : la case ne peut plus être jouée.' : e==='gagne'?'Code trouvé'+(prog['avd'+avCase]?' en '+avDuree(prog['avd'+avCase]):'')+' : tu as gagné un Schoko-Bons ! Garde ta feuille, la rédaction te sera demandée.' : v>=AV_SORTIE?'Tu as quitté le jeu pendant le défi : la case est perdue.' : v>=AVENT_ESSAIS?'Les '+AVENT_ESSAIS+' essais sont utilisés : la case est perdue.':'Les 15 minutes sont écoulées : la case est perdue.'; }
+    $('avMsg').textContent= lect?'Ce jour est passé : la case ne peut plus être jouée.' : e==='gagne'?'Code trouvé'+(prog['avd'+avCase]?' en '+avDuree(prog['avd'+avCase]):'')+' : tu as gagné un Schoko-Bons et '+PTS_AVENT+' points ! Garde ta feuille, la rédaction te sera demandée.' : v>=AV_SORTIE?'Tu as quitté le jeu pendant le défi : la case est perdue.' : v>=AVENT_ESSAIS?'Les '+AVENT_ESSAIS+' essais sont utilisés : la case est perdue.':'Les 15 minutes sont écoulées : la case est perdue.'; }
   else if(msg!==null){ $('avMsg').className='msg '+(cls||''); $('avMsg').textContent=msg||''; }
   avEcran(avEnCours(avCase));
   const demain=avTest()||avJour()>avCase;                         // la correction n'est montrée aux élèves que le lendemain
