@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="cinq-version" content="20261211223920">
+<meta name="cinq-version" content="20261214151700">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14213d">
 <meta name="color-scheme" content="only light">
@@ -648,6 +648,14 @@
       <button class="leger" id="cBascule" type="button"></button>
       <button class="lien" id="cOubli" type="button">Mot de passe oublié</button>
       <button class="leger" id="cInvite" type="button">Entrer comme invité</button>
+      <button class="leger" id="cDemo" type="button">Invité professeur</button>
+    </form>
+    <form class="bloc formu" id="cDemoF" style="display:none;margin-top:12px">
+      <h2>Invité professeur</h2>
+      <p class="note" style="margin-top:0">Démonstration de tout le jeu, outils du professeur compris, avec une classe et des élèves fictifs. Rien n’est enregistré.</p>
+      <label>Code professeur — majuscules et minuscules comptent<input id="cDemoI" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30"></label>
+      <p class="msg" id="cDemoM"></p>
+      <button class="gros" id="cDemoOk" type="submit">Entrer dans la démonstration</button>
     </form>
     <p class="note">Le compte sert à enregistrer ta progression ; ton professeur peut la consulter. Pour créer un compte, il faut le code de la classe.</p>
   </section>
@@ -4431,6 +4439,7 @@ const ERREURS={EMAIL_EXISTS:'Un compte existe déjà avec cette adresse.',INVALI
   MISSING_PASSWORD:'Saisir un mot de passe.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d\u2019essais. Réessayer dans quelques minutes.',USER_DISABLED:'Ce compte a été désactivé.',OPERATION_NOT_ALLOWED:'La connexion par adresse e-mail n’est pas activée dans Firebase.',CONFIGURATION_NOT_FOUND:'La connexion par adresse e-mail n’est pas activée dans Firebase.',
   PERMISSION_DENIED:'Accès refusé par les règles Firestore.',NOT_FOUND:'Base Firestore introuvable.'};
 async function appel(url,corps,opt){
+  if(session&&session.demo) return demoAppel(url,corps,opt);      // invité professeur : base simulée dans la page (ui.js), rien ne part vers Firebase
   let r; const ctl=new AbortController(), minuterie=setTimeout(()=>ctl.abort(),12000);
   try{ r=await fetch(url,Object.assign({method:'POST',headers:{'Content-Type':'application/json'},body:corps?JSON.stringify(corps):undefined,signal:ctl.signal},opt)); }
   catch(e){ throw new Error('Pas de connexion à Internet.'); }
@@ -4449,6 +4458,7 @@ function ouvre(j,nom){
   try{ localStorage.setItem(CLE_S,JSON.stringify(session)); }catch(e){}
 }
 async function monJeton(){
+  if(session&&session.demo) return 'demo';
   if(session&&session.invite) throw new Error('Mode invité : pas de connexion.');
   if(jeton&&Date.now()<jetonFin) return jeton;
   const j=await appel('https://securetoken.googleapis.com/v1/token?key='+FIREBASE.apiKey,null,
@@ -4849,6 +4859,7 @@ function accueil(){
   if(INVITE()){ document.querySelector('#accueil .points').style.display='none'; ['classB','mDuel','mGestion','badgesB','profB','supB','renom','confL'].forEach(i=>{ const x=$(i); if(x) x.style.display='none'; });
     $('quiL').textContent='Mode'; $('qui').textContent='invité'; $('maClasse').textContent='Rien n’est enregistré'; $('sortir').textContent='Se connecter'; }
   else{ $('sortir').textContent='Se déconnecter'; $('quiL').textContent='Connecté :'; }
+  if(DEMO()){ $('supB').style.display='none'; $('quiL').textContent='Démonstration :'; $('maClasse').textContent='Classe : '+nomClasse()+' · données fictives, rien n’est enregistré'; $('sortir').textContent='Quitter la démonstration'; }
   montre('accueil');
   avAnnonceDeblocage();
 }
@@ -4977,7 +4988,7 @@ function ecranConnexion(){
   $('cOk').textContent=modeCreer?'Créer mon compte':'Se connecter';
   $('cBascule').textContent=modeCreer?'J\u2019ai déjà un compte':'Première fois ? Créer un compte';
   $('cOubli').style.display=modeCreer?'none':'block';
-  $('cMsg').textContent=''; $('cMsg').className='msg';
+  $('cMsg').textContent=''; $('cMsg').className='msg'; $('cDemoF').style.display='none';
   montre('connexion');
 }
 const dit=(t,ok)=>{ $('cMsg').textContent=t; $('cMsg').className='msg '+(ok?'ok':'ko'); };
@@ -4997,13 +5008,154 @@ $('cOubli').addEventListener('click',async ()=>{
   const email=$('cEmail').value.trim(); if(!email){ dit('Saisir d\u2019abord l\u2019adresse e-mail.'); return; }
   try{ await motDePasseOublie(email); dit('Un e-mail de réinitialisation vient d\u2019être envoyé.',true); }catch(e){ dit(e.message); }
 });
-function sort(){ theme=-1; vue='menu'; duelStop(); deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ localStorage.removeItem(B.cle); }catch(e){} }); modeCreer=false; $('cNom').value=''; $('cMdp').value=''; ecranConnexion(); }
+function sort(){ demoArret(); theme=-1; vue='menu'; duelStop(); deconnexion(); BANDEAUX.forEach(B=>{ B.txt=''; try{ localStorage.removeItem(B.cle); }catch(e){} }); modeCreer=false; $('cNom').value=''; $('cMdp').value=''; ecranConnexion(); }
 $('sortir').addEventListener('click',sort);
 /* ---------- compte invité (v74) : on entre dans le jeu sans compte ; rien n'est enregistré (ni sur l'appareil, ni en ligne),
    pas de points, de classement, de duels, de badges ni de calendrier. En quittant, tout est perdu. ---------- */
 const INVITE=()=>!!(session&&session.invite);
 $('cInvite').addEventListener('click',()=>{ session={uid:'invite',email:'',nom:'Invité',classe:'',invite:true}; prog={}; essais={}; echecs={}; theme=-1; vue='menu';
   BANDEAUX.forEach(B=>{ B.txt=''; }); if(typeof podium!=='undefined') podium=null; accueil(); annonce('Mode invité','Tu peux tout essayer, mais rien n’est enregistré : ni progression, ni points.'); });
+/* ---------- invité professeur (v115, 14/12/2026) ----------
+   Un collègue saisit le code professeur sur l'écran de connexion (vérifié dans « codes », comme à la création d'un compte) et entre
+   dans le jeu comme professeur d'une classe fictive, sans compte. Tout se passe dans la mémoire de la page :
+   - session.demo : appel() (auth.js) ne contacte plus Firebase et passe par demoAppel(), une petite base simulée
+     (lecture, liste, écriture avec masque et conditions, suppression) remplie par demoSeme() avec des élèves fictifs ;
+   - rien n'est écrit dans la mémoire de l'appareil (localStorage) ; un rechargement ramène à l'écran de connexion ;
+   - les outils du professeur fonctionnent donc tous, sur les données fictives ; ils reviennent à l'état initial à chaque entrée ;
+   - duels : un élève fictif (demoBot) rejoint le duel créé, ou propose le sien (code affiché sur l'écran des duels).
+   Aucun nom réel : DEMO_NOMS est inventé. */
+const DEMO=()=>!!(session&&session.demo);
+const DEMO_NOMS=['Camille Aubert','Lucas Berger','Inès Colin','Hugo Dumas','Léa Fabre','Nathan Giraud','Manon Hubert','Théo Lemaire','Jade Morel','Yanis Noël','Clara Perrin','Maxime Roussel'];
+let demoS=null, demoH=0;
+try{ const poser=Storage.prototype.setItem; Storage.prototype.setItem=function(){ if(DEMO()&&this===localStorage) return; return poser.apply(this,arguments); }; }catch(e){}
+const demoErr=(code,msg)=>{ const e=new Error(msg||'Erreur ('+code+').'); e.code=code; return e; };
+const demoT=()=>{ demoH=Math.max(demoH+1,Date.now()); return new Date(demoH).toISOString(); };        // date de modification, différente à chaque écriture
+const demoDoc=(ch,d)=>({name:'demo/'+ch,fields:d.fields,updateTime:d.t});
+const demoTxt=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{stringValue:String(v)}]));
+const demoCh=d=>{ const o={}; for(const k in d.fields) if(d.fields[k].stringValue!==undefined) o[k]=d.fields[k].stringValue; return o; };
+async function demoAppel(url,corps,opt){                         // remplace Firebase pendant la démonstration
+  await new Promise(r=>setTimeout(r,120));
+  if(!demoS||!url.startsWith(BASE())) throw demoErr(403,'Démonstration : action non disponible.');
+  const i=url.indexOf('?'), ch=decodeURIComponent(url.slice(BASE().length,i<0?url.length:i)), P=new URLSearchParams(i<0?'':url.slice(i+1)), meth=(opt&&opt.method)||'POST', S=demoS.docs;
+  demoBot();
+  if(meth==='GET'){
+    if(P.has('pageSize')){ const pre=ch+'/'; return {documents:[...S].filter(([k])=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(([k,d])=>demoDoc(k,d))}; }
+    const d=S.get(ch); if(!d) throw demoErr(404); demoVu(ch,d); return demoDoc(ch,d); }
+  if(meth==='DELETE'){ S.delete(ch); return {}; }
+  if(meth==='PATCH'){ const d=S.get(ch), ex=P.get('currentDocument.exists'), ut=P.get('currentDocument.updateTime');
+    if(ex==='false'&&d) throw demoErr(409);
+    if((ex==='true'||ut)&&!d) throw demoErr(404);
+    if(ut&&d.t!==ut) throw demoErr(400);
+    const masque=P.getAll('updateMask.fieldPaths'), f=(corps&&corps.fields)||{};
+    const n={fields: masque.length? Object.assign({},d?d.fields:{},Object.fromEntries(masque.filter(k=>k in f).map(k=>[k,f[k]]))) : f, t:demoT()};
+    S.set(ch,n); demoVu(ch,n); return demoDoc(ch,n); }
+  throw demoErr(400);
+}
+/* classe fictive : toujours la même (tirage à graine fixe), quelle que soit la date */
+function demoSeme(){
+  let g=20261214; const R=()=>{ g=g+0x6D2B79F5|0; let t=Math.imul(g^g>>>15,1|g); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const S=new Map(), pose=(ch,f)=>S.set(ch,{fields:f,t:demoT()}), NC=COMPETENCES.length, mnt=Math.floor(Date.now()/1000);
+  const E=DEMO_NOMS.map((nom,i)=>({id:'demo'+(i+1),nom,prog:{},essais:{},echecs:{},a:[.95,.88,.8,.72,.66,.6,.52,.45,.36,.28,.15,.04][i]}));
+  E.forEach(e=>{ const a=e.a;
+    COMPETENCES.forEach((c,ci)=>c.exos.forEach(x=>{ const cle=c.id+'.'+x.id, n=x.niveaux.length; let v=0, mc=0, ec=0;      // niveaux validés dans l'ordre, de moins en moins loin dans l'année
+      while(v<n&&R()<Math.max(0,Math.min(.97,a*1.7-ci/NC*.9-v*.07))){
+        const N=Math.min(30,nbQ(c,x,v)), nq=Math.max(Math.min(5,N),Math.min(N,Math.round(5+R()*a*1.35*(N-5)))); let m=0, reste=nq;
+        for(let j=0;j<N;j++){ if(R()<reste/(N-j)){ m|=1<<j; reste--; } }
+        e.prog[cle+'_q'+v]=m; if(nq>=N){ mc|=1<<v; if(a>.8&&R()<.4) e.prog[cle+'_r'+v]=1+Math.floor(R()*2); }
+        ec+=Math.floor(R()*(1-a)*4+R()*.8); v++; }
+      if(!v&&a>.1&&R()<.25) ec=1+Math.floor(R()*3);
+      if(v){ e.prog[cle+'_v']=(1<<v)-1; if(mc) e.prog[cle+'_c']=mc; }
+      if(ec) e.echecs[cle]=ec;
+      if(v||ec) e.essais[cle]=v+ec+bits(mc)+Math.floor(R()*3); }));
+    TP_LISTE.forEach(t=>{ for(let k=1;k<=t.m.length;k++){ if(R()>a*.75) break; e.prog['tp'+t.id+'m'+k]= a>.7? (R()<.6?3:2) : 1+Math.floor(R()*3); } });
+    const auj=Math.min(25,avJour());                                // calendrier de l'Avent : cases des jours passés
+    for(let j=1;j<=auj;j++){ if(!AVENT[j]||R()>.3+.6*a) continue;
+      const debut=Math.min(mnt-1500,Math.floor(new Date(AVENT_AN,11,j,17+Math.floor(R()*4),Math.floor(R()*60)).getTime()/1000)), ok=R()<.25+.7*a;
+      let ech= ok? Math.floor(R()*(a>.6?1.5:2.8)) : 0, v;
+      if(ok){ v=10+ech; e.prog['avd'+j]=Math.round(150+R()*(1-a*.6)*700); }
+      else{ const cas=R(); if(cas<.5){ ech=AVENT_ESSAIS; v=ech; } else if(cas<.75){ ech=Math.floor(R()*3); v=AV_SORTIE+ech; } else{ ech=1+Math.floor(R()*2); v=ech; } }
+      e.prog['av'+j]=v; e.prog['avt'+j]=AV_T0-debut;
+      for(let k=1;k<=ech;k++) e.prog['avs'+j+'x'+k]=AV_OFF+1000*Math.round(1+R()*40)/ (R()<.5?1:2); }
+    e.maj=new Date(Date.now()-R()*864e5*(.3+9*(1-a))).toISOString(); });
+  /* duels déjà joués dans la classe : scores, un abandon, un forfait, un duel inachevé */
+  const code=()=>Array.from({length:5},()=>D_ALPHA[Math.floor(R()*D_ALPHA.length)]).join('');
+  [[0,1,''],[2,0,''],[1,3,''],[4,5,''],[3,2,''],[6,4,'abandon'],[5,7,''],[0,4,''],[8,6,'forfait'],[7,9,''],[1,2,''],[9,5,'cours']].forEach(([ia,ib,cas])=>{
+    const A=E[ia], B=E[ib], chaps=melange(COMPETENCES.map(c=>c.id)).slice(0,3), D={v:dSig(),a:A.id,an:A.nom,b:B.id,bn:B.nom,ok:'1',ch:chaps.join(','),qs:duelTire(chaps)};
+    const lim= cas==='abandon'?2 : cas==='forfait'?3 : cas==='cours'?2 : 99;
+    for(let k=0;k<D_NQ+D_SUP&&k<lim&&dScore(D).fin<0;k++){ const ta=Math.round(3000+R()*11000), tb=Math.round(3000+R()*11000), ja=R()<.35+.6*A.a, jb=R()<.35+.6*B.a;
+      if(ta<=tb){ D['ra'+k]=ta+'|'+(ja?1:0); D['rb'+k]= ja? ta+'|p' : Math.min(tb,ta+9000)+'|'+(jb?1:0); }
+      else{ D['rb'+k]=tb+'|'+(jb?1:0); D['ra'+k]= jb? tb+'|p' : Math.min(ta,tb+9000)+'|'+(ja?1:0); }
+      D['pa'+(k+1)]='1'; D['pb'+(k+1)]='1'; }
+    if(cas==='abandon') D.fa='1'; if(cas==='forfait') D.ca='1';
+    const iss=dIssue(D); if(iss.g){ [A,B].forEach(x=>{ x.prog.dj=(x.prog.dj||0)+1; });
+      if(iss.g!=='nul'){ const G=iss.g==='a'?A:B, Pd=iss.g==='a'?B:A; G.prog.dv=(G.prog.dv||0)+1; if(iss.motif==='abandon'){ G.prog.dva=(G.prog.dva||0)+1; Pd.prog.dab=(Pd.prog.dab||0)+1; } } }
+    pose('duels/'+code(),demoTxt(D)); });
+  E.forEach(e=>{ pose('eleves/'+e.id,{nom:{stringValue:e.nom},prog:enCarte(e.prog),essais:enCarte(e.essais),echecs:enCarte(e.echecs),maj:{timestampValue:e.maj}});
+    pose('classement/'+e.id,champsC(e.nom,points(e.prog,e.echecs),bilan(e.prog,e.echecs)).fields); });
+  pose('infos/m_'+E[8].id,demoTxt({texte:'1'}));                   // un élève retiré du classement, pour montrer « Retirer » / « Remettre »
+  pose('infos/bandeau',demoTxt({texte:'Démonstration : classe et élèves fictifs. Tout peut être essayé, rien n’est enregistré.'}));
+  pose('classes/ATS',demoTxt({nom:session.cnom,etab:session.cetab,code:session.ccode,prof:session.uid,profNom:session.nom}));
+  pose('codes/'+session.ccode,demoTxt({classe:'ATS'}));
+  return S;
+}
+function demoEntre(){
+  session={uid:'demoprof',email:'',nom:'Professeur invité',classe:'ATS',prof:true,demo:true,cnom:'Classe de démonstration',cetab:'Lycée fictif',ccode:'Demo2026'};
+  jeton=null; prog={}; essais={}; echecs={}; theme=-1; vue='menu'; podium=null; dernierC=''; classesA=null; BANDEAUX.forEach(B=>{ B.txt=''; });
+  demoS={bots:{},offre:''}; demoS.docs=demoSeme(); demoS.timer=setInterval(demoBot,300);
+  voile(true);
+  auPlusTard(Promise.all([litBandeau(),litPodium()]),6000).then(()=>{ accueil(); voile(false); annonce('Démonstration professeur','Classe et élèves fictifs : rien n’est enregistré.'); });
+}
+function demoArret(){ if(demoS){ clearInterval(demoS.timer); demoS=null; } }
+$('cDemo').addEventListener('click',()=>{ const o=$('cDemoF').style.display==='none'; $('cDemoF').style.display=o?'block':'none'; ditE('cDemoM',''); if(o) $('cDemoI').focus(); });
+$('cDemoF').addEventListener('submit',async ev=>{ ev.preventDefault(); const code=$('cDemoI').value;
+  if(normCode(code).length<6){ ditE('cDemoM','Saisir le code professeur.'); return; }
+  $('cDemoOk').disabled=true; ditE('cDemoM','Vérification…',true);
+  try{ const r=await trouveCode(code);                          // même vérification qu'à la création d'un compte professeur
+    if(r&&sv(r.d,'prof')==='1'){ $('cDemoI').value=''; $('cDemoF').style.display='none'; ditE('cDemoM',''); demoEntre(); }
+    else ditE('cDemoM','Code professeur incorrect (attention aux majuscules et aux minuscules).'); }
+  catch(e){ ditE('cDemoM',e.code===403?'Vérification impossible pour l’instant.':e.message); }
+  $('cDemoOk').disabled=false; });
+/* --- duels de la démonstration : l'adversaire est un élève fictif, joué par la page --- */
+const demoEleve=()=>{ const l=[...demoS.docs].filter(([k])=>k.startsWith('eleves/demo')&&k!=='eleves/demoprof'); if(!l.length) return {uid:'demo0',nom:'Élève fictif'};
+  const [k,d]=l[Math.floor(Math.random()*l.length)]; return {uid:k.slice(7),nom:d.fields.nom.stringValue}; };
+const demoEcr=(code,champs)=>{ const d=demoS.docs.get('duels/'+code); if(d) demoS.docs.set('duels/'+code,{fields:Object.assign({},d.fields,demoTxt(champs)),t:demoT()}); };
+function demoVu(ch,d){                                            // la page vient de recevoir ce document : début (pour l'élève fictif) de la question suivante
+  if(!ch.startsWith('duels/')) return; const code=ch.slice(6), D=demoCh(d); let b=demoS.bots[code];
+  if(!b&&D.a===session.uid&&!D.b) b=demoS.bots[code]=Object.assign(demoEleve(),{role:'b',cree:Date.now(),S:{},plan:{},res:{},niv:.55+Math.random()*.25});
+  if(!b) return;
+  if(D.ok==='1'&&D.b&&!b.S[0]) b.S[0]=Date.now();
+  for(let k=1;k<D_NQ+D_SUP;k++) if(D['pa'+k]&&D['pb'+k]&&!b.S[k]) b.S[k]=Date.now();
+}
+function demoBot(){                                               // fait jouer l'élève fictif (appelé plusieurs fois par seconde)
+  if(!demoS) return; const mnt=Date.now();
+  for(const code in demoS.bots){ const b=demoS.bots[code], d=demoS.docs.get('duels/'+code); if(!d){ delete demoS.bots[code]; continue; }
+    const D=demoCh(d), me=b.role, ad=me==='a'?'b':'a', iss=dIssue(D);
+    if(D.ok==='0'){ demoS.docs.delete('duels/'+code); delete demoS.bots[code]; continue; }     // duel refusé : effacé, comme le ferait son créateur
+    if(iss.g){ if(!b.fini){ b.fini=true; const e=demoS.docs.get('eleves/'+b.uid);       // duel terminé : compté dans la progression de l'élève fictif
+        if(e){ const p=deCarte(e.fields.prog); p.dj=(p.dj||0)+1; if(iss.g===me){ p.dv=(p.dv||0)+1; if(iss.motif==='abandon') p.dva=(p.dva||0)+1; }
+          demoS.docs.set('eleves/'+b.uid,{fields:Object.assign({},e.fields,{prog:enCarte(p),maj:{timestampValue:new Date().toISOString()}}),t:demoT()}); } }
+      continue; }
+    if(me==='b'&&!D.b){ if(mnt-b.cree>3500) demoEcr(code,{b:b.uid,bn:b.nom,ok:'1'}); continue; }
+    if(D.ok!=='1') continue;
+    let k=0; while(k<D_NQ+D_SUP&&D['ra'+k]&&D['rb'+k]) k++; if(k>=D_NQ+D_SUP) continue;
+    if(k>0&&!D['p'+me+k]){ if(!b.res[k]) b.res[k]=mnt; if(mnt-b.res[k]>900) demoEcr(code,{['p'+me+k]:'1'}); }
+    if(!b.S[k]||D['r'+me+k]) continue;
+    const pl=b.plan[k]||(b.plan[k]={T:Math.round(3500+Math.random()*9000),ok:Math.random()<b.niv}), ecoule=mnt-b.S[k], ra=D['r'+ad+k], rep=()=>demoEcr(code,{['r'+me+k]:pl.T+'|'+(pl.ok?1:0)});
+    if(ra){ const [ta,r]=ra.split('|');
+      if(r==='1'){ if(pl.T<+ta) rep(); else demoEcr(code,{['r'+me+k]:ta+'|p'}); }                   // le joueur a répondu juste avant lui
+      else{ if(pl.T>+ta&&!pl.libre){ pl.libre=true; pl.T=Math.min(pl.T,Math.round(+ta+2000+Math.random()*5000)); } if(ecoule>=pl.T) rep(); } }
+    else if(ecoule>=pl.T) rep(); }
+}
+function demoDuelNote(){                                          // écran des duels : comment jouer contre un élève fictif
+  let code=demoS.offre, d=code&&demoS.docs.get('duels/'+code);
+  if(!d||demoCh(d).b||Date.now()-Date.parse(d.t)>1800000){ if(d&&!demoCh(d).b){ demoS.docs.delete('duels/'+code); delete demoS.bots[code]; }
+    const el=demoEleve(), chaps=melange(COMPETENCES.map(c=>c.id)).slice(0,3);
+    do{ code=Array.from({length:5},()=>D_ALPHA[Math.floor(Math.random()*D_ALPHA.length)]).join(''); }while(demoS.docs.has('duels/'+code));
+    demoS.docs.set('duels/'+code,{fields:demoTxt({v:dSig(),a:el.uid,an:el.nom,ch:chaps.join(','),qs:duelTire(chaps)}),t:demoT()});
+    demoS.bots[code]=Object.assign(el,{role:'a',cree:Date.now(),S:{},plan:{},res:{},niv:.55+Math.random()*.25}); demoS.offre=code; d=demoS.docs.get('duels/'+code); }
+  $('duCorps').insertAdjacentHTML('beforeend','<p class="note"><b>Démonstration.</b> « Créer le duel » : un élève fictif le rejoint au bout de quelques secondes. « Rejoindre un duel » : '
+    +echC(demoCh(d).an)+' (élève fictif) propose le sien, code <b class="codeC">'+code+'</b>.</p>');
+}
 /* écran de chargement : la pomme « 5/5 » et une flèche qui tourne autour. L'accueil n'est montré qu'une fois tout arrivé
    (progression, bandeau, podium), pour qu'il ne se redessine pas sous les yeux de l'élève ; 6 s d'attente au plus. */
 /* le même dessin, en petit, partout où une liste se charge (classement, suivi, résultats du calendrier) */
@@ -5546,6 +5698,7 @@ function ecranDuel(msg){
     +'<div class="bloc dbloc"><h2>Rejoindre un duel</h2><form class="renom" id="duF" style="display:flex"><input id="duI" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du duel" aria-label="Code du duel"><button class="gros" type="submit">Rejoindre</button></form></div>'
     +'<p class="msg" id="duMsg"></p>'
     +'<p class="note">'+D_NQ+' questions. Le plus rapide à répondre juste marque le point. Si le premier se trompe, l’autre a '+D_LIBRE/1000+' secondes pour répondre. Si les deux se trompent, personne ne marque. En cas d’égalité : questions décisives. Duel gagné : '+PTS_DUEL+' points. Duel abandonné : −'+PTS_ABANDON+' points, et aucun point pour l’adversaire.</p>';
+  if(DEMO()) demoDuelNote();
   ditE('duMsg',msg||''); montre('duelE');
 }
 $('mDuel').addEventListener('click',()=>ecranDuel());
